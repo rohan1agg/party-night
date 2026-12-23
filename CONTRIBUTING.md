@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping! Send changes as a pull request from a branch, never straight to `main`. Maintainers work in a
+Thanks for helping! Send changes as a pull request. Maintainers work in a
 private repo and publish from there, so an accepted change is copied over and arrives here with the next release
 instead of being merged on this page. The release steps are in [docs/deploy.md](docs/deploy.md).
 

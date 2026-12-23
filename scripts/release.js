@@ -46,11 +46,11 @@ function app() {
 const g = games(), a = app();
 if (check) {
   if (!g && !a) process.exit(0);
-  console.error(`\nNot ready to publish: ${[g, a].filter(Boolean).join(', and ')}.\nRaise the version on a branch, then merge it and publish again:\n\n  npm run release\n  git add -A && git commit -m "Release"\n`);
+  console.error(`\nNot ready to publish: ${[g, a].filter(Boolean).join(', and ')}.\nRaise the version, push it and publish again:\n\n  npm run release\n  git add -A && git commit -m "Release" && git push\n`);
   process.exit(1);
 }
 if (!g && !a) { console.log('Nothing to release: games and app are already published under real version numbers.'); process.exit(0); }
 const run = (file) => execFileSync(process.execPath, [path.join(ROOT, file), '--bump=patch'], { stdio: 'inherit' });
 if (g) run('scripts/build-bundle.js');                 // games first: the app takes the published games along
 if (a) run('desktop/scripts/build-app-update.js');
-console.log(`\nReleased: games ${json('bundle', 'manifest.json').version}, app ${json('desktop', 'package.json').version}. Now commit it on a branch, merge it and publish.`);
+console.log(`\nReleased: games ${json('bundle', 'manifest.json').version}, app ${json('desktop', 'package.json').version}. Now commit, push and publish.`);
