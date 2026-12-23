@@ -449,7 +449,7 @@ function act(s, pid, m, ctx) {
 }
 
 module.exports = {
-  id: 'tycoon', mood: 'table', name: 'Tycoon Town', tagline: 'Like Monopoly: buy streets, build, trade, get rich', min: 2, max: 6, about: 'Roll, buy streets, build houses and hotels, and charge rent. Trade with friends on your phone. Bankrupt everyone else to win.', time: '45–90 min', wide: true,
+  id: 'tycoon', mood: 'board', name: 'Tycoon Town', tagline: 'Like Monopoly: buy streets, build, trade, get rich', min: 2, max: 6, about: 'Roll, buy streets, build houses and hotels, and charge rent. Trade with friends on your phone. Bankrupt everyone else to win.', time: '45–90 min', wide: true,
 
   create(pids, ctx) {
     const pl = {};

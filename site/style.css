@@ -113,3 +113,8 @@ footer p { margin: 0 0 6px; }
 
 /* mission */
 .mission { text-align: center; padding: 40px 0 64px; } .mission .lead { margin: 16px auto 0; }
+.cmd.copyable { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.cmd.copyable:hover { border-color: var(--muted); }
+.cmd.copyable code { flex: 1; min-width: 0; }
+.cmd button { flex: none; min-width: 84px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font-family: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.cmd button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

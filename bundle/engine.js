@@ -21,9 +21,11 @@ const MISSION = 'Made to get people around one table. If you own the real game, 
 // The lobby groups games by mood, in this order. A game names its group with `mood`; `also` lists it in others too.
 const inMood = (G, mood) => G.mood === mood || (G.also || []).includes(mood);
 const MOODS = [
-  ['bluff', '🕵️ Bluff & suspicion'],
+  ['bluff', '🕵️ Secrets & suspects'],
   ['words', '🧠 Words & quick wits'],
-  ['table', '🎲 Board & card tables'],
+  ['board', '🎲 Board games'],
+  ['cards', '🃏 Card games'],
+  ['tools', '🧰 Bring your own cards & dice'],
   ['drinks', '🍻 Drinks'],
 ];
 const AWAY_SHOW_MS = 15000;          // in a game, show an offline phone after this long

@@ -272,7 +272,7 @@ function applySetting(s, m) {
 }
 
 module.exports = {
-  id: 'chips', mood: 'table', name: 'Chip Bank', tagline: 'Chips for Poker, Teen Patti, Blackjack & Roulette (bring cards)', min: 2, max: 14, about: 'No chips? No problem. Every phone becomes a chip stack for poker, Teen Patti, blackjack or roulette. Bring real cards; the TV keeps the pot and whose turn it is.', time: 'As long as you like',
+  id: 'chips', mood: 'tools', name: 'Chip Bank', tagline: 'Chips for Poker, Teen Patti, Blackjack & Roulette (bring cards)', min: 2, max: 14, about: 'No chips? No problem. Every phone becomes a chip stack for poker, Teen Patti, blackjack or roulette. Bring real cards; the TV keeps the pot and whose turn it is.', time: 'As long as you like',
 
   create(pids, ctx) {
     return { pids, mode: 'poker', settings: { start: 1000, bb: 20, boot: 10, minbet: 10, bank: 'dealer' }, house: 0, chips: {}, out: {}, phase: 'setup', hand: null, handNo: 0, dealer: null, log: [], history: [], notice: null };

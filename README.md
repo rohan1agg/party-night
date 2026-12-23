@@ -140,7 +140,7 @@ download buttons point there.
 
 ## The website
 
-`site/` is the landing page: plain HTML and CSS, no scripts, no trackers. `npm run build-site` refreshes its
+`site/` is the landing page: plain HTML and CSS, one small script (click to copy), no trackers. `npm run build-site` refreshes its
 game list from `bundle/games` and turns the store and source-code buttons into links once their addresses
 are in `site/config.json`. It also holds the game updates (`site/updates/`).
 

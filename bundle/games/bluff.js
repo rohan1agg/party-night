@@ -34,7 +34,7 @@ function step(s, ctx) {                                // on to the next player;
 }
 
 module.exports = {
-  id: 'bluff', mood: 'bluff', name: 'Bluff', tagline: 'Lie about your cards. Get rid of them all.', min: 3, max: 10, time: '10–25 min',
+  id: 'bluff', mood: 'cards', name: 'Bluff', tagline: 'Lie about your cards. Get rid of them all.', min: 3, max: 10, time: '10–25 min',
   about: 'Put cards face down and say what they are. Anyone can call your bluff: if you lied, you take the pile; if you didn’t, they do. First to run out of cards wins.',
   okState: (s) => !!s.pile && !!s.count,
   create(pids) { return { pids, phase: 'setup', real: true, decks: pids.length > 6 ? 2 : 1, hands: {}, count: {}, pile: [], out: 0, rank: null, turn: 0, sel: {}, show: null, ends: 0, winner: null, log: [] }; },

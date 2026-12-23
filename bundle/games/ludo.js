@@ -153,7 +153,7 @@ function doMove(s, ctx, i) {
 }
 
 module.exports = {
-  id: 'ludo', mood: 'table', name: 'Ludo', tagline: 'The classic race: roll, move, send rivals home', min: 2, max: 4,
+  id: 'ludo', mood: 'board', name: 'Ludo', tagline: 'The classic race: roll, move, send rivals home', min: 2, max: 4,
   about: 'Race your four tokens around the board and into home. Roll on your phone; a 6 brings a token out and rolls again. Land on a rival to send them back to base. Star squares are safe.',
   time: '20–40 min', wide: true,
   okState: (s) => 'shown' in s,

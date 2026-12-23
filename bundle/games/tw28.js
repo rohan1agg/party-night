@@ -71,7 +71,7 @@ function score(s, ctx, got) {
 }
 
 module.exports = {
-  id: 'tw28', mood: 'table', name: '28', tagline: 'Kerala’s favourite: bid high, hide the trump, win the jacks', min: 4, max: 4, time: '20–40 min', wide: true,
+  id: 'tw28', mood: 'cards', name: '28', tagline: 'Kerala’s favourite: bid high, hide the trump, win the jacks', min: 4, max: 4, time: '20–40 min', wide: true,
   about: 'A trick-taking game for two pairs. Bid on how many of the 28 points your side will win, then hide a trump card. Jacks and nines are the top cards.',
   okState: (s) => !!s.took && !!s.first,
   create(pids) { return { pids, phase: 'setup', real: true, target: 5, score: [0, 0], hands: {}, first: {}, took: [0, 0], trick: [], sel: {}, dealer: 0, turn: 0, log: [], result: null }; },

@@ -96,7 +96,7 @@ function score(s, ctx, pts, seep) {
 }
 
 module.exports = {
-  id: 'seep', mood: 'table', name: 'Seep', tagline: 'Punjab’s great card game: build houses, sweep the floor', min: 4, max: 4, time: '30–60 min', wide: true,
+  id: 'seep', mood: 'cards', name: 'Seep', tagline: 'Punjab’s great card game: build houses, sweep the floor', min: 4, max: 4, time: '30–60 min', wide: true,
   about: 'Two pairs capture cards from the floor by matching or adding up. Build houses worth 9 to 13, guard them, and clear the whole floor for a 50-point seep.',
   okState: (s) => !!s.houses && !!s.baazi,
   create(pids) { return { pids, phase: 'setup', real: true, target: 1, diff: 0, baazi: [0, 0], hands: {}, loose: [], houses: [], got: [[], []], seep: [0, 0], sel: {}, dealer: 0, turn: 0, log: [], result: null }; },

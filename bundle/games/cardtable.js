@@ -27,7 +27,7 @@ const scores = (s, ctx) => ({ t: 'list', title: 'Scores', items: s.pids.map(p =>
 const group = (g, ctx, open) => g.cards.map((c, i) => (g.up || open ? C.face(c, { sub: i ? '' : ctx.name(g.p) }) : C.back({ sub: i ? '' : ctx.name(g.p) })));
 
 module.exports = {
-  id: 'cardtable', mood: 'table', name: 'Card Table', tagline: 'Any card game you know, with or without a deck', min: 2, max: 10, time: '10–60 min', wide: true,
+  id: 'cardtable', mood: 'tools', name: 'Card Table', tagline: 'Any card game you know, with or without a deck', min: 2, max: 10, time: '10–60 min', wide: true,
   about: 'A free card table with no built-in rules. Play with real cards and let the TV keep turns and scores, or hold your hand on your phone and play to the TV.',
   okState: (s) => !!s.table && !!s.score,
   create(pids) { return { pids, phase: 'setup', real: true, decks: 1, jokers: false, deal: 7, up: true, open: false, turns: 'order', dealer: 0, turn: 0, hands: {}, table: [], won: {}, sel: {}, deck: [], score: {}, log: [] }; },

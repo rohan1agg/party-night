@@ -264,7 +264,7 @@ const costs = { t: 'list', title: 'What things cost', items: Object.keys(COST).m
 const TARGETS = [8, 10, 12];
 
 module.exports = {
-  id: 'settle', mood: 'table', name: 'Settle Down', tagline: 'Like Catan: trade, build, blame the raccoon', min: 2, max: 6, time: '60–90 min', wide: true,
+  id: 'settle', mood: 'board', name: 'Settle Down', tagline: 'Like Catan: trade, build, blame the raccoon', min: 2, max: 6, time: '60–90 min', wide: true,
   about: 'Settle a wild valley together, sort of. Gather goods, haggle with your neighbours, build trails, cabins and towns, and keep the raccoon on someone else’s doorstep.',
   okState: (s) => s.v === 2,
 

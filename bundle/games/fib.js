@@ -56,7 +56,7 @@ function reveal(s) {
 function promptText(s, ctx) { return s.kind === 'friends' ? s.prompt.replace('___', ctx.name(s.about)) : s.prompt; }
 
 module.exports = {
-  id: 'fib', mood: 'bluff', name: 'Sike!', tagline: 'Like Psych!: write fake answers, spot the real one', min: 3, max: 16, about: 'A strange question appears. Everyone writes a fake answer that sounds real, then tries to pick the true one. Fool friends for points.', time: '15–20 min',
+  id: 'fib', mood: 'words', name: 'Sike!', tagline: 'Like Psych!: write fake answers, spot the real one', min: 3, max: 16, about: 'A strange question appears. Everyone writes a fake answer that sounds real, then tries to pick the true one. Fool friends for points.', time: '15–20 min',
 
   create(pids, ctx) {
     const scores = {}; pids.forEach(p => { scores[p] = 0; });

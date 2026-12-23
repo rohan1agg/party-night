@@ -64,7 +64,7 @@ tag for this: that makes GitHub build its own DMG, which the command would refus
 2. Commit, push and publish as above.
 3. Straight after, upload the installer. The install command on the page fails until this is done:
 
-       gh release create app-1.1.3 desktop/dist/Party-Night-mac-apple-silicon.dmg --repo rohan1agg/party-night --title "Party Night 1.1.3"
+       gh release create app-1.1.3 desktop/dist/Party-Night-mac-apple-silicon.dmg --repo rohan1agg/party-night --title "Party Night 1.1.3" --notes "For Macs with Apple silicon."
 
 4. Run the install command from the live page to check it. Don't rebuild the DMG in between, or it won't match.
 

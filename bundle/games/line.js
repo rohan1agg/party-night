@@ -90,7 +90,7 @@ const letter = (n) => String.fromCharCode(65 + n);
 const spots = (s, pid, card) => (card && card !== '*' && !isJack(card) ? targets(s, pid, card) : []);
 
 module.exports = {
-  id: 'line', mood: 'table', name: 'Lineup', tagline: 'Like Sequence: play cards, get five chips in a row', min: 2, max: 12, about: 'Teams play cards from their phones to place chips on the board. Get five in a row to score; jacks bend the rules. A mix of luck and plotting.', time: '20–40 min', wide: true,
+  id: 'line', mood: 'board', name: 'Lineup', tagline: 'Like Sequence: play cards, get five chips in a row', min: 2, max: 12, about: 'Teams play cards from their phones to place chips on the board. Get five in a row to score; jacks bend the rules. A mix of luck and plotting.', time: '20–40 min', wide: true,
 
   create(pids, ctx) {
     return { pids, phase: 'setup', real: true, teams: pids.length % 3 === 0 && pids.length > 3 ? 3 : 2, team: {}, board: [], chips: [], locked: [], lines: {}, deck: [], discard: [], hands: {}, turn: 0, sel: {}, board1: {}, played: {}, secs: 60, turnEnds: 0, last: null, deadUsed: false, winner: null, log: [] };

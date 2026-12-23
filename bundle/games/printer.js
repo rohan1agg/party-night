@@ -75,7 +75,7 @@ const rules = { t: 'list', title: 'What scores', items: [['Each company', 'its s
 const bidForm = (s, label) => ({ t: 'form', key: `bid${s.round}`, fields: [{ type: 'number', name: 'bid', label, min: 0, max: MAX, value: '', placeholder: 'e.g. 5000' }], submit: { label: 'Lock it in', act: { type: 'bid' } } });
 
 module.exports = {
-  id: 'printer', mood: 'table', name: 'Money Printer', tagline: 'Like QE: print any amount, just not the most', min: 3, max: 6, time: '30–45 min',
+  id: 'printer', mood: 'board', name: 'Money Printer', tagline: 'Like QE: print any amount, just not the most', min: 3, max: 6, time: '30–45 min',
   about: 'You run a central bank, so bid whatever you like: money is endless. Buy the best companies in secret auctions, but whoever printed the most by the end goes bust and can’t win.',
   okState: (s) => s.v === 1,
 

@@ -18,6 +18,6 @@ A few ground rules:
 
 1. Create `bundle/games/<id>.js` exporting `{ id, name, tagline, min, max, create, action, tv, phone }`
    (optional: `tick`, `remove`, `keepsRemoved`). Look at `potato.js` for a small example.
-2. Give it a `mood` (`bluff`, `words`, `table` or `drinks`; see `MOODS` in `bundle/engine.js`) so the lobby groups it. Add its file name to `GAME_FILES` in `bundle/engine.js` and to `ALL` in `tests/fuzz.js`.
+2. Give it a `mood` (`bluff`, `words`, `board`, `cards`, `tools` or `drinks`; see `MOODS` in `bundle/engine.js`) so the lobby groups it. Add its file name to `GAME_FILES` in `bundle/engine.js` and to `ALL` in `tests/fuzz.js`.
 3. Test on one computer with `npm run dev`, the TV at `http://localhost:3000/tv`, and players at
    `http://localhost:3000/?id=alice`, `?id=bob`, …

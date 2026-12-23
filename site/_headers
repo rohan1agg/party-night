@@ -1,6 +1,6 @@
-# Cloudflare Pages response headers. The site is plain HTML and CSS: no scripts at all.
+# Cloudflare Pages response headers. The only script is our own copy.js, which copies the install command.
 /*
-  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY

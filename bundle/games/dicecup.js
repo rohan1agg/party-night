@@ -11,7 +11,7 @@ function pass(s, ctx) {
 }
 
 module.exports = {
-  id: 'dicecup', mood: 'table', name: 'Dice Cup', tagline: 'Just the dice, for any game you know', min: 2, max: 14, time: '5–30 min',
+  id: 'dicecup', mood: 'tools', name: 'Dice Cup', tagline: 'Just the dice, for any game you know', min: 2, max: 14, time: '5–30 min',
   about: 'Lost the dice, or need more of them? Pick 1 to 6 dice and pass them around. Roll real ones or throw them on the TV, which keeps the turns and the totals.',
   okState: (s) => 'fxN' in s && !!s.tot,
 
