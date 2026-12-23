@@ -1,4 +1,4 @@
 {
-  "production": { "site": "" },
+  "production": { "site": "https://party-night.ra4671.workers.dev" },
   "dev": { "site": "http://localhost:3050" }
 }

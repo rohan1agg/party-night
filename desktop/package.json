@@ -1,7 +1,7 @@
 {
   "name": "partynight-desktop",
   "productName": "Party Night",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Party Night host for Mac and Windows: click Host a party, put the window on the TV.",
   "main": "boot.js",
   "license": "MIT",

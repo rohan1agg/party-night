@@ -3,9 +3,9 @@
 #   1. downloads the app   2. checks it is exactly the file we published   3. copies it to Applications   4. opens it
 # It needs no password, changes no settings, and touches nothing but "Party Night.app".
 # The next three lines are filled in when the site is built (scripts/build-site.js).
-PN_URL=''
-PN_SHA=''
-PN_ARCH=''
+PN_URL='https://github.com/rohan1agg/party-night/releases/download/app-1.1.3/Party-Night-mac-apple-silicon.dmg'
+PN_SHA='26fddb223bb774505c4f7fe6bef335d82cf98b7d522719b8c629e74a562d004d'
+PN_ARCH='arm64'
 
 say() { printf '%s\n' "$*"; }
 fail() { say "Party Night wasn't installed: $*" >&2; exit 1; }
