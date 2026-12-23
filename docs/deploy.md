@@ -45,7 +45,8 @@ Open the pull request, wait for `Test`, then squash and merge. Players see nothi
 ## 3. Going public (once)
 1. On GitHub, rename the private repo to `party-night-dev`.
 2. Create an empty **public** repo called `party-night`, with no README or licence. Its hash algorithm has to be
-   the same as dev's: **SHA-256**. It can't be changed later.
+   the same as dev's: **SHA-256**. It can't be changed later. The workflows need
+   `actions/checkout` v6.0.3 or newer for this; v4 can't read SHA-256 repos.
 3. Point this computer at the renamed repo:
 
        git remote set-url origin git@github.com:rohan1agg/party-night-dev.git
@@ -58,7 +59,12 @@ Open the pull request, wait for `Test`, then squash and merge. Players see nothi
    - Dev repo → Settings → Secrets and variables → Actions: add the other file as the secret `PUBLISH_KEY`.
      Never commit it.
 5. In the public repo turn on Settings → Security → **Private vulnerability reporting** (SECURITY.md points there).
-6. Put the site on Cloudflare: Workers & Pages → Create application → Pages → Connect to Git → pick the
+6. Copy `main` over by hand, this once. Publish can't do it yet: it needs a release, a release needs the website's
+   address, and Cloudflare only gives one after a deploy. `--no-verify` skips the hook that guards `main`:
+
+       git push --no-verify git@github.com:rohan1agg/party-night.git main
+
+7. Put the site on Cloudflare: Workers & Pages → Create application → From Git repository → pick the
    **public** `party-night` repo only.
    - Production branch: `main`
    - Framework preset: none. Build command: empty (or `exit 0`)
@@ -66,12 +72,12 @@ Open the pull request, wait for `Test`, then squash and merge. Players see nothi
 
    It gives you an address like `https://party-night.pages.dev`. A project connected to Git can't be switched to
    direct upload later. We haven't confirmed that Pages can read SHA-256 repos: try it with a throwaway one first.
-7. Switch everything to the real address, on a branch:
+8. Switch everything to the real address, on a branch:
    - In `shell/environments.json` set production's `"site"` to `https://<site>`. The apps, the installer build and
      the website all read it from there. Dev copies keep using this computer.
    - In `site/config.json` set `"github"` to `rohan1agg/party-night`.
    - Do a release (section 4). The first one also needs a new installer (section 5).
-8. Copies of 1.1.0 to 1.1.2 have to be reinstalled once, with the install command from the live page. They look for
+9. Copies of 1.1.0 to 1.1.2 have to be reinstalled once, with the install command from the live page. They look for
    updates on this computer, and they don't understand app versions like 1.1.3-v1.
 
 ## 4. Release
