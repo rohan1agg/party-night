@@ -1,0 +1,9 @@
+{
+  "name": "partynight-host-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

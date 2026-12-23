@@ -1,0 +1,42 @@
+# Copies main from the private dev repo to the public one, which puts the website and the updates live.
+# Only by hand: Actions → Publish → Run workflow, on main. Set-up and rules: docs/deploy.md
+# To publish on every merge instead, add "push: { branches: [main] }" under "on:".
+name: Publish
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: publish
+jobs:
+  check:
+    # the public repo has this file too, so only run in dev
+    if: github.repository == 'rohan1agg/party-night-dev' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version numbers are ready
+        run: node scripts/release.js --check .
+      - run: npm ci
+      - run: npm test
+
+  publish:
+    needs: check             # a job of its own, so the packages the tests install never see the key
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push main to the public repo
+        env:
+          PUBLISH_KEY: ${{ secrets.PUBLISH_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$PUBLISH_KEY" > "$RUNNER_TEMP/key"
+          # GitHub's own host key, from https://api.github.com/meta
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          git push git@github.com:rohan1agg/party-night.git HEAD:refs/heads/main

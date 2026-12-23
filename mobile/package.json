@@ -1,0 +1,26 @@
+{
+  "name": "partynight-host",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Party Night host app: runs the Party Night game server on an iPhone or Android phone",
+  "scripts": {
+    "prepare-node": "node scripts/prepare-node.js",
+    "sync": "npm run prepare-node && cap sync",
+    "ios": "npm run sync && cap open ios",
+    "android": "npm run sync && cap open android",
+    "add-platforms": "cap add ios && cap add android && node scripts/patch-native.js"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "9.0.0",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capawesome/capacitor-nodejs": "0.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

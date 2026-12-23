@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>Party Night: party games on your TV, played with your phones</title>
+<meta name="description" content="Free, open-source party games for a group in one room. The TV is the board, everyone's phone is the controller. Runs on your own Wi-Fi, no accounts, no app for guests.">
+<meta property="og:title" content="Party Night">
+<meta property="og:description" content="Party games on your TV, played with your phones. No accounts. No app for guests.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>Party <b>Night</b></a>
+  <nav>
+    <a href="#games">Games</a>
+    <a href="#how">How it works</a>
+    <a href="#safety">Privacy</a>
+    <a class="pill" href="#host">Host a party</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="kicker">Free · Open source · No accounts</p>
+      <h1>Game night on the TV.<br><span>Everyone plays on their phone.</span></h1>
+      <p class="lead">Bluffing, word games, board games and a chip bank for real cards. One person hosts, friends scan a code and play. No app for guests, and it all stays on your own Wi-Fi.</p>
+      <div class="cta">
+        <a class="btn primary" href="#host">Host a party</a>
+        <a class="btn" href="#games">See the games</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 520 380" class="scene">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#e50914" stop-opacity=".45"/><stop offset="1" stop-color="#e50914" stop-opacity="0"/></radialGradient>
+          <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d7a4e"/><stop offset="1" stop-color="#0f4a30"/></linearGradient>
+        </defs>
+        <ellipse cx="260" cy="150" rx="250" ry="150" fill="url(#glow)"/>
+        <!-- TV -->
+        <rect x="70" y="30" width="380" height="230" rx="16" fill="#151517" stroke="#2e2e34" stroke-width="3"/>
+        <rect x="84" y="44" width="352" height="202" rx="8" fill="#0d0d10"/>
+        <ellipse cx="260" cy="160" rx="150" ry="62" fill="#4a2b17"/>
+        <ellipse cx="260" cy="158" rx="138" ry="54" fill="url(#felt)"/>
+        <text x="260" y="98" text-anchor="middle" class="tv-h">Hand 3 · Mira to act</text>
+        <g class="chips">
+          <ellipse cx="248" cy="166" rx="16" ry="6" fill="#7d3cb5"/><ellipse cx="248" cy="161" rx="16" ry="6" fill="#2f5d9e"/><ellipse cx="248" cy="156" rx="16" ry="6" fill="#d0312d"/>
+          <ellipse cx="276" cy="168" rx="16" ry="6" fill="#d8a530"/><ellipse cx="276" cy="163" rx="16" ry="6" fill="#1f9a55"/>
+        </g>
+        <text x="260" y="196" text-anchor="middle" class="tv-pot">POT 340</text>
+        <circle cx="150" cy="130" r="13" fill="#ff5d5d"/><circle cx="370" cy="130" r="13" fill="#4fc3f7"/>
+        <circle cx="160" cy="200" r="13" fill="#ffd54f"/><circle cx="360" cy="200" r="13" fill="#81c784"/>
+        <rect x="236" y="260" width="48" height="14" fill="#202024"/><rect x="200" y="272" width="120" height="8" rx="4" fill="#202024"/>
+        <!-- phones -->
+        <g transform="translate(18 200) rotate(-10)">
+          <rect width="96" height="168" rx="16" fill="#151517" stroke="#2e2e34" stroke-width="3"/>
+          <rect x="10" y="22" width="76" height="34" rx="8" fill="#e50914"/><text x="48" y="44" text-anchor="middle" class="ph-btn">Call 20</text>
+          <rect x="10" y="64" width="76" height="26" rx="8" fill="#202024"/><text x="48" y="81" text-anchor="middle" class="ph-txt">Raise</text>
+          <rect x="10" y="98" width="76" height="26" rx="8" fill="#202024"/><text x="48" y="115" text-anchor="middle" class="ph-txt">Fold</text>
+          <text x="48" y="150" text-anchor="middle" class="ph-name">Ana (You)</text>
+        </g>
+        <g transform="translate(410 196) rotate(9)">
+          <rect width="96" height="168" rx="16" fill="#151517" stroke="#2e2e34" stroke-width="3"/>
+          <text x="48" y="40" text-anchor="middle" class="ph-txt">Vote: which</text><text x="48" y="54" text-anchor="middle" class="ph-txt">one is true?</text>
+          <rect x="10" y="66" width="76" height="22" rx="7" fill="#202024"/><rect x="10" y="94" width="76" height="22" rx="7" fill="#57068c"/><rect x="10" y="122" width="76" height="22" rx="7" fill="#202024"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="mission" class="mission">
+    <p class="kicker">Why we make this</p>
+    <h2>Get people around one table.</h2>
+    <p class="lead">Party Night is here to help you play games together, in person. If you own the real game, or real cards and dice, play with those. If you try something here and love it, go and buy a copy.</p>
+  </section>
+
+  <section id="how" class="band">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>1</b><h3>Host</h3><p>Start Party Night on a phone or laptop and put the screen on the TV (cast, AirPlay, HDMI, or just use the laptop).</p></li>
+      <li><b>2</b><h3>Scan</h3><p>Friends on the same Wi-Fi scan the round QR code and type their name. No app, no account, no sign-up.</p></li>
+      <li><b>3</b><h3>Play</h3><p>The TV is the board. Each phone is a private controller: your role, your cards, your chips, your vote.</p></li>
+    </ol>
+  </section>
+
+  <section id="games">
+    <h2>The games</h2>
+    <p class="lead small">20 games, from quiet bluffing to loud chaos, with more on the way.</p>
+<!-- games:start (generated by scripts/build-site.js from bundle/games; don't edit by hand) -->
+    <div class="mood">
+      <h3>🕵️ Bluff &amp; suspicion</h3>
+      <div class="grid">
+        <article class="game"><span class="tag">👥 5–16</span><h4>Mafia</h4><p>Find the killers among you</p></article>
+        <article class="game"><span class="tag">👥 3–12</span><h4>Spy Hunt</h4><p>Like Spyfall: who doesn’t know where we are?</p></article>
+        <article class="game"><span class="tag">👥 3–16</span><h4>Secret Agenda</h4><p>Sneaky missions while you hang out</p></article>
+        <article class="game"><span class="tag">👥 3–16</span><h4>Sike!</h4><p>Like Psych!: write fake answers, spot the real one</p></article>
+        <article class="game"><span class="tag">👥 5–10</span><h4>The Inside Job</h4><p>Like Avalon: pull off the heists, find the Moles</p></article>
+        <article class="game"><span class="tag">👥 3–10</span><h4>Bluff</h4><p>Lie about your cards. Get rid of them all.</p></article>
+      </div>
+    </div>
+    <div class="mood">
+      <h3>🧠 Words &amp; quick wits</h3>
+      <div class="grid">
+        <article class="game"><span class="tag">👥 3–16</span><h4>Hot Potato</h4><p>Answer fast, pass the bomb</p></article>
+        <article class="game"><span class="tag">👥 2–16</span><h4>Word Spies</h4><p>Like Codenames: team word clues, only clue-givers need phones</p></article>
+        <article class="game"><span class="tag">👥 1–16</span><h4>Letter Hunt</h4><p>Like Boggle: find words in the letter grid</p></article>
+      </div>
+    </div>
+    <div class="mood">
+      <h3>🎲 Board &amp; card tables</h3>
+      <div class="grid">
+        <article class="game"><span class="tag">👥 2–6</span><h4>Tycoon Town</h4><p>Like Monopoly: buy streets, build, trade, get rich</p></article>
+        <article class="game"><span class="tag">👥 2–14</span><h4>Chip Bank</h4><p>Chips for Poker, Teen Patti, Blackjack &amp; Roulette (bring cards)</p></article>
+        <article class="game"><span class="tag">👥 2–12</span><h4>Lineup</h4><p>Like Sequence: play cards, get five chips in a row</p></article>
+        <article class="game"><span class="tag">👥 2–4</span><h4>Ludo</h4><p>The classic race: roll, move, send rivals home</p></article>
+        <article class="game"><span class="tag">👥 3–6</span><h4>Money Printer</h4><p>Like QE: print any amount, just not the most</p></article>
+        <article class="game"><span class="tag">👥 2–6</span><h4>Settle Down</h4><p>Like Catan: trade, build, blame the raccoon</p></article>
+        <article class="game"><span class="tag">👥 4</span><h4>28</h4><p>Kerala’s favourite: bid high, hide the trump, win the jacks</p></article>
+        <article class="game"><span class="tag">👥 4</span><h4>Seep</h4><p>Punjab’s great card game: build houses, sweep the floor</p></article>
+        <article class="game"><span class="tag">👥 2–10</span><h4>Card Table</h4><p>Any card game you know, with or without a deck</p></article>
+        <article class="game"><span class="tag">👥 2–14</span><h4>Dice Cup</h4><p>Just the dice, for any game you know</p></article>
+      </div>
+    </div>
+    <div class="mood">
+      <h3>🍻 Drinks</h3>
+      <div class="grid">
+        <article class="game"><span class="tag">👥 3–16</span><h4>Hot Potato</h4><p>Answer fast, pass the bomb</p></article>
+        <article class="game"><span class="tag">👥 3–20</span><h4>Sip Roulette</h4><p>Spinning wheel, table rules, sip tally (water counts)</p></article>
+      </div>
+    </div>
+<!-- games:end -->
+    <p class="fineprint">Party Night's games are original and not affiliated with or endorsed by the makers of Monopoly, Sequence, Psych!, Spyfall, Codenames, Boggle, Avalon, QE or Catan; those names are trademarks of their owners and are used only to describe the style of game.</p>
+  </section>
+
+  <section id="host" class="band">
+    <h2>Host a party</h2>
+    <p class="lead small">Only the host needs this. Guests just scan the code on the TV.</p>
+    <div class="hosts">
+      <article class="host">
+        <h3>📱 On your phone</h3>
+        <p>The Party Night app turns your phone into the game host. Cast its screen to the TV, or use your phone's hotspot when there's no Wi-Fi.</p>
+        <div class="stores">
+          <!-- link:appstore --><span class="btn store disabled" aria-disabled="true"> App Store · coming soon</span><!-- /link -->
+          <!-- link:play --><span class="btn store disabled" aria-disabled="true">▶ Google Play · coming soon</span><!-- /link -->
+        </div>
+      </article>
+      <article class="host">
+        <h3>💻 On a laptop <span class="rec">Recommended</span></h3>
+        <p>The app is the best way to host: it keeps the screen awake, updates itself and works without internet. Open it, click <b>Host a party</b> and put the window on the TV.</p>
+        <div class="get">
+          <h4> Mac</h4>
+          <!-- install:mac --><p class="cmd soon">Coming soon</p><!-- /install -->
+        </div>
+        <div class="get">
+          <h4>⊞ Windows</h4>
+          <!-- link:win --><span class="btn store disabled" aria-disabled="true">⊞ Windows · coming soon</span><!-- /link -->
+        </div>
+        <details class="first">
+          <summary>First time opening it on Windows?</summary>
+          <p>If you see <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>. If Windows Firewall asks, allow <b>private networks</b> so phones on your Wi-Fi can join.</p>
+        </details>
+        <!-- link:repo --><span class="btn disabled" aria-disabled="true">Source code · coming soon</span><!-- /link -->
+      </article>
+    </div>
+  </section>
+
+  <section id="safety">
+    <h2>Private by design</h2>
+    <div class="facts">
+      <div><h3>Your Wi-Fi only</h3><p>Games run on the host's phone or laptop. Nothing about your game goes through our servers. We don't have any.</p></div>
+      <div><h3>No accounts</h3><p>Guests type a first name and play. There's nothing to sign up for, no emails, no passwords.</p></div>
+      <div><h3>No tracking</h3><p>No ads, no analytics, no cookies, on this site or in the games.</p></div>
+      <div><h3>Open source</h3><p>Every line is public under the MIT licence. Game updates are signed, and hosts check the signature before using them.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b>Party Night</b> · MIT licence · Sound effects: "Casino Audio" by <a href="https://www.kenney.nl">Kenney</a> (CC0)</p>
+  <p class="fineprint">Play responsibly. The drinking games are optional and always count water.</p>
+</footer>
+
+</body>
+</html>

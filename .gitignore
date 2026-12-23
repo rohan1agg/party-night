@@ -1,0 +1,26 @@
+node_modules/
+dist/
+# the bundle signing key: NEVER commit it
+.signing/
+*.pem
+!shell/bundle-signing-key.pub.pem
+.env
+.env.*
+.DS_Store
+*.zip
+*.log
+# phone app build output
+mobile/node_modules/
+mobile/www/nodejs/app/
+mobile/www/nodejs/node_modules/
+mobile/ios/App/Pods/
+mobile/ios/App/build/
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/build/
+# desktop app build output
+desktop/node_modules/
+desktop/app/
+desktop/dist/
+# local tool settings
+.claude/

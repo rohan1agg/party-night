@@ -1,0 +1,99 @@
+# Going live: GitHub and Cloudflare
+
+Work in private, merge often, release on purpose.
+
+```
+branch → pull request → tests pass → main → Publish button → main → website and game updates
+         (private: party-night-dev)                     (public: party-night)
+```
+
+GitHub holds the code and the installers. Cloudflare Pages serves `site/` from the public repo: the download
+page and the updates. Until the app is ready to share there is only the private repo, and sections 1 and 2 are
+all you need.
+
+## Rules
+1. **Nothing goes straight to `main`.** Every change is a branch and a pull request, even your own.
+2. **Merge only when `Test` is green**, with **Squash and merge**. All of `main`'s history becomes public.
+3. **Never change the public repo directly.** Only the Publish button writes to its `main`. If someone sends a
+   pull request there, bring the change into dev first; otherwise the next publish fails.
+4. **Publish is final.** Hosts may pick an update up within minutes. Fix a mistake with a new version.
+5. **Secrets stay out of both repos.** `.signing/` lives on your computer, with a private backup. Without it no
+   installed app will ever accept another update.
+
+The pre-push hook stops rule 1 being broken by accident, and the Publish workflow checks the tests and the
+version numbers. The rest is up to you.
+
+## 1. Set up a computer (once)
+Commits show your email, so use GitHub's private one: github.com → Settings → Emails → tick **Keep my email
+addresses private**. That covers merges made on GitHub and shows the address to use here:
+
+    git config user.email "YOUR-PRIVATE-ADDRESS@users.noreply.github.com"
+    git config core.hooksPath .githooks
+
+On GitHub, in Settings → General → Pull Requests, allow only squash merging. If your plan offers it for private
+repos, also protect `main` (Settings → Rules): require a pull request and the `test` check.
+
+## 2. Make a change
+    git switch main && git pull
+    git switch -c my-change
+    # edit, then npm test and try it on a TV and phones
+    git add -A && git commit -m "What changed"
+    git push -u origin my-change
+
+Open the pull request, wait for `Test`, then squash and merge. Players see nothing yet.
+
+## 3. Going public (once)
+1. On GitHub, rename the private repo to `party-night-dev`.
+2. Create an empty **public** repo called `party-night`, with no README or licence. Its hash algorithm has to be
+   the same as dev's: **SHA-256**. It can't be changed later.
+3. Point this computer at the renamed repo:
+
+       git remote set-url origin git@github.com:rohan1agg/party-night-dev.git
+
+4. Make a key that can only write to the public repo:
+
+       ssh-keygen -t ed25519 -N "" -C "party-night publish" -f ~/.ssh/party-night-publish
+
+   - Public repo → Settings → Deploy keys: add `party-night-publish.pub` and tick **Allow write access**.
+   - Dev repo → Settings → Secrets and variables → Actions: add the other file as the secret `PUBLISH_KEY`.
+     Never commit it.
+5. In the public repo turn on Settings → Security → **Private vulnerability reporting** (SECURITY.md points there).
+6. Put the site on Cloudflare: Workers & Pages → Create application → Pages → Connect to Git → pick the
+   **public** `party-night` repo only.
+   - Production branch: `main`
+   - Framework preset: none. Build command: empty (or `exit 0`)
+   - Build output directory: `site`
+
+   It gives you an address like `https://party-night.pages.dev`. A project connected to Git can't be switched to
+   direct upload later. We haven't confirmed that Pages can read SHA-256 repos: try it with a throwaway one first.
+7. Switch everything to the real address, on a branch:
+   - In `shell/environments.json` set production's `"site"` to `https://<site>`. The apps, the installer build and
+     the website all read it from there. Dev copies keep using this computer.
+   - In `site/config.json` set `"github"` to `rohan1agg/party-night`.
+   - Do a release (section 4). The first one also needs a new installer (section 5).
+8. Copies of 1.1.0 to 1.1.2 have to be reinstalled once, with the install command from the live page. They look for
+   updates on this computer, and they don't understand app versions like 1.1.3-v1.
+
+## 4. Release
+1. On a branch, raise the version numbers. This needs `.signing/`, so it can't run on GitHub:
+
+       npm run release
+
+   It only raises what changed: 1.0.4-v6 → 1.0.5. Between releases, updates on this computer get a suffix:
+   1.0.5 → 1.0.5-v1 → 1.0.5-v2.
+2. Commit it, open a pull request and merge it like any other change.
+3. Play-test `main` once more.
+4. Dev repo → Actions → **Publish** → Run workflow, on `main`. It stops if a version number still has to go up or a
+   test fails. Otherwise it copies `main` to the public repo, and Cloudflare puts the site and the updates live.
+
+## 5. Release the installer (only when needed)
+Installed apps update themselves, so a new installer is only needed for new downloads, or when an update can't do
+the job. Build it as in `desktop/README.md`.
+
+The Mac install command only accepts the exact DMG in `desktop/dist/`, so upload that same file. Don't push a `v…`
+tag for this: that makes GitHub build its own DMG, which the command would refuse.
+
+    gh release create app-1.1.3 desktop/dist/Party-Night-mac-apple-silicon.dmg --repo rohan1agg/party-night --title "Party Night 1.1.3"
+
+Then, on a branch, set `"mac"` in `site/config.json` to that release file, run `npm run build-site`, merge, and
+publish again so the site shows the working install command. Run that command from the live page to check it.

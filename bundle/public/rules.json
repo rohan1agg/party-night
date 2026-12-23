@@ -1,0 +1,622 @@
+{
+  "mafia": {
+    "goal": "Some of you are secretly Mafia. The town wins by voting out every Mafia member. The Mafia wins once there are at least as many of them as everyone else.",
+    "need": [
+      "5 to 16 players, about 20–40 minutes.",
+      "No narrator: the TV reads the story out loud, so everybody plays."
+    ],
+    "setup": [
+      "The host can choose how many Mafia there are. Left on automatic: 1 with 5–6 players, 2 with 7–11, 3 with 12 or more.",
+      "The host can also turn the Doctor, the Detective, the voice and role reveals on or off, and set how long a day lasts.",
+      "Look at your role on your phone, keep it hidden and tap Ready."
+    ],
+    "turn": [
+      "Night: everyone picks someone on their phone, so nobody can tell who has a job. The Mafia choose a victim, the Doctor protects one person, the Detective learns whether one person is Mafia. Villagers just pick a hunch.",
+      "Morning: the TV says who was eliminated, or that everyone survived.",
+      "Day: argue about who is lying, then vote on your phones. You can also vote to skip.",
+      "The player with the most votes is out. If the vote is tied, nobody is.",
+      "Night falls again."
+    ],
+    "win": [
+      "Town: every Mafia member is out.",
+      "Mafia: they equal or outnumber the rest."
+    ],
+    "tips": [
+      "The Doctor can protect themself, but not the same person two nights in a row.",
+      "If the Mafia disagree, the most-picked victim is chosen, and a tie is settled at random.",
+      "Once you’re out, stay quiet. Ghosts don’t give hints."
+    ],
+    "house": [
+      "A tied vote: Nobody is out [usual] / Vote again (between the tied players, once) / Fate decides (one of them, at random)",
+      "The Mafia disagree at night: Most picked, then luck [usual] / Nobody dies (they have to agree)",
+      "The Doctor saving themself: Allowed [usual] / Not allowed",
+      "The Doctor saving the same person twice in a row: Not allowed [usual] / Allowed"
+    ]
+  },
+  "potato": {
+    "goal": "Don’t be holding the bomb when it goes off. The last player with a life left wins.",
+    "need": [
+      "3 to 16 players, about 5–10 minutes."
+    ],
+    "setup": [
+      "The host picks question categories, or leaves it on Mix.",
+      "Everyone starts with 3 lives.",
+      "Drinking rules are optional, and on when you open it from the Drinks row."
+    ],
+    "turn": [
+      "The bomb starts with a random player, and a question appears on their phone.",
+      "Answer right and you choose who to throw the bomb to.",
+      "Answer wrong and you get a new question after a short wait.",
+      "The timer counts down for the whole round, not per player: somewhere between 20 and 45 seconds, different every time.",
+      "Whoever holds the bomb when it blows loses a life and starts the next round. The TV says why it blew."
+    ],
+    "win": [
+      "Lose all 3 lives and you’re out. Last one standing wins."
+    ],
+    "tips": [
+      "Only the holder can answer, but nothing stops the rest of you from shouting.",
+      "With drinking rules: 2 sips when the bomb blows on you, 3 when you lose your last life, and the winner hands out 3. Water always counts."
+    ],
+    "house": [
+      "The timer: Everyone sees it [usual] / It’s secret (you only feel it getting close)",
+      "A wrong answer: New question (after a short wait) [usual] / Explodes at once"
+    ]
+  },
+  "spy": {
+    "goal": "Everyone knows the secret place except one spy. Find the spy, or if that’s you, work out where you are.",
+    "need": [
+      "3 to 12 players, about 10–15 minutes."
+    ],
+    "setup": [
+      "Check your phone: it shows the place, or tells you that you’re the spy.",
+      "The TV shows every possible place and who asks first."
+    ],
+    "turn": [
+      "Take turns asking anyone a question about the place. Answer so the others trust you, without giving the place away.",
+      "Once per round, each player can accuse someone. Everybody except the accused must agree within 25 seconds. One “no” and the game goes on.",
+      "The spy can stop the round at any time by guessing the place.",
+      "When time runs out (6 minutes with up to 4 players, 8 with up to 7, 10 with more), everyone votes for who the spy is. A tie lets the spy escape.",
+      "A caught spy gets 30 seconds to name the place. If they’re right, they still win."
+    ],
+    "scoring": [
+      "Spy names the place: 4 points for the spy.",
+      "Spy escapes, or an innocent player is convicted: 2 points for the spy.",
+      "Spy caught, or guesses wrong: 1 point for everyone else, and 1 more for the player whose accusation caught them."
+    ],
+    "win": [
+      "Play as many rounds as you like. Highest score wins."
+    ],
+    "tips": [
+      "There’s an optional drinking rule on the TV. Water always counts."
+    ]
+  },
+  "agenda": {
+    "goal": "Pull off secret missions during normal conversation, and catch other people doing theirs.",
+    "need": [
+      "3 to 16 players. 10 minutes unless the host changes it.",
+      "Works well while you eat, chat or do something else."
+    ],
+    "setup": [
+      "Pick how long to play. Everyone gets a secret mission on their phone."
+    ],
+    "turn": [
+      "There are no turns. Work your mission into the conversation without being obvious.",
+      "Did it? Tap Done. It’s an honour system. You get a new mission straight away.",
+      "Think someone is up to something? Accuse them and pick their mission from four options.",
+      "Don’t like your mission? Swap it for a point."
+    ],
+    "scoring": [
+      "Mission done: +3.",
+      "Catching someone: +2 for you, −1 for them.",
+      "Wrong accusation: −1, and you can’t accuse anyone for 45 seconds.",
+      "Swapping your mission: −1."
+    ],
+    "win": [
+      "Highest score when time runs out."
+    ]
+  },
+  "tycoon": {
+    "goal": "Buy streets, build on them and charge rent until everyone else is bankrupt.",
+    "need": [
+      "2 to 6 players, about 45–90 minutes."
+    ],
+    "setup": [
+      "Real dice (the default) or on screen? With real dice you roll at the table and tap in what you got. It runs on trust. On screen, the TV throws them.",
+      "The host picks a city, which gives the streets their names. The rules are the same in every city.",
+      "Everyone starts on START with $1,500.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Roll on your phone. The TV moves your piece.",
+      "Land on a free street or transit line and you can buy it or pass.",
+      "Land on someone else’s and you pay rent. Tax, surprise cards and Lockup work as they say on the board.",
+      "Rolled doubles? Roll again. A third double in a row sends you to Lockup.",
+      "Trade or build whenever you like, then end your turn."
+    ],
+    "scoring": [
+      "Each time you pass START: $200.",
+      "Owning a full colour set doubles the rent on its empty streets and lets you build.",
+      "Houses go up evenly across a set. The fifth is a hotel.",
+      "Transit lines charge $25, $50, $100 or $200, depending on how many the owner has."
+    ],
+    "win": [
+      "Last player who isn’t bankrupt wins.",
+      "Short on time? “Finish now” on the TV gives it to the player worth the most."
+    ],
+    "tips": [
+      "Built by mistake? You can undo it until the next roll or deal.",
+      "Leave Lockup by rolling doubles, paying $50 or using a card. After three failed rolls you pay $50 and move.",
+      "Can’t pay? Sell houses for half price or mortgage streets for half their price. Paying a mortgage off costs 55% of the price.",
+      "Streets with houses can’t be traded. Sell the houses first."
+    ],
+    "house": [
+      "Nobody buys the street: It stays free [usual] / It’s auctioned (highest bid gets it)",
+      "City Park: Just a rest [usual] / Wins the pot (taxes, fines and card payments)",
+      "Rolling exactly onto START: $200 [usual] / $400",
+      "Rent while in Lockup: You still collect it [usual] / You get none",
+      "Buying streets: From the first turn [usual] / After one lap (pass START first)",
+      "Houses: Go up evenly [usual] / Build anywhere in the set"
+    ]
+  },
+  "chips": {
+    "goal": "Play with your own real cards. The app is the bank: it holds everyone’s chips, bets and pots.",
+    "need": [
+      "2 to 14 players. Time is up to you.",
+      "A real deck of cards for poker, teen patti and blackjack. Roulette needs nothing."
+    ],
+    "setup": [
+      "The host picks the game, how many chips everyone starts with, and the blinds, boot or minimum bet.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Poker: the app takes the blinds. Deal real cards, then bet on your phones before the flop and after the flop, turn and river. Check, call, raise, fold or go all-in.",
+      "Teen patti: everyone pays the boot. Play blind, or tap See my cards and pay double from then on. With two players left, either can pay for a show.",
+      "Blackjack: place a bet, then deal real cards. Double, split or surrender on your phone. The dealer marks each hand as a win, blackjack, push or loss.",
+      "Roulette: tap the layout to bet, then the host spins the wheel."
+    ],
+    "scoring": [
+      "Poker and teen patti: at the showdown, tap the winner. Tap two for a split pot. Side pots are worked out for you.",
+      "Blackjack: a win pays 1 to 1, a blackjack 3 to 2, a push returns your bet, and a surrender returns half.",
+      "Roulette: a single number pays 35 to 1, dozens and columns 2 to 1, and red, black, odd, even, low and high 1 to 1. There is one zero."
+    ],
+    "win": [
+      "Whoever has the most chips when you stop."
+    ],
+    "tips": [
+      "Tapped the wrong thing? The host can undo the last action and adjust anyone’s chips.",
+      "The chips are only for fun. They aren’t worth money."
+    ],
+    "house": [
+      "A blackjack pays: 3 to 2 [usual] / 6 to 5 / 2 to 1"
+    ]
+  },
+  "words": {
+    "goal": "Two teams race to find all their secret words from one-word clues.",
+    "need": [
+      "2 to 16 players in two teams, about 15–25 minutes.",
+      "Only the two clue-givers need phones."
+    ],
+    "setup": [
+      "Split into Red and Blue. Each team picks a clue-giver, and the host picks how hard the words are.",
+      "25 words appear. Clue-givers see on their phones which are Red, which are Blue, which are bystanders and which one is the trap.",
+      "The team that starts has 9 words to find, the other has 8. There are 7 bystanders and 1 trap."
+    ],
+    "turn": [
+      "The clue-giver sends one word and a number: how many cards the clue is about.",
+      "The team talks it over out loud and picks a card. The clue-giver or the TV taps it.",
+      "Right card: keep going, up to one more guess than the number.",
+      "Bystander or the other team’s card: the turn ends. The other team keeps its card.",
+      "You can stop at any time."
+    ],
+    "win": [
+      "Find all your team’s words first.",
+      "Touch the trap and your team loses on the spot."
+    ],
+    "tips": [
+      "A clue can’t be a word that’s still on the board, or part of one.",
+      "A clue with 0 or ∞ gives your team unlimited guesses.",
+      "Clue-givers: keep a straight face."
+    ],
+    "house": [
+      "Guesses per clue: The number, plus one [usual] / Only the number"
+    ]
+  },
+  "sips": {
+    "goal": "A wheel picks someone every few minutes and tells them what to do. There’s no winner.",
+    "need": [
+      "3 to 20 players, for as long as you like.",
+      "Any drink. Water always counts."
+    ],
+    "setup": [
+      "Pick Full (rules, dares and questions) or Simple (just a sip or a shot).",
+      "Pick the vibe, how often the wheel spins, and how many times an hour one person can be picked."
+    ],
+    "turn": [
+      "The wheel lands on a player and a fate: take sips, give sips, make a rule, answer a question, pick a buddy, cheers, a waterfall, or nothing at all.",
+      "In Full mode there’s always one table rule, until somebody makes a new one.",
+      "Saw someone break it? Report them and the others vote. Guilty: they take 2 sips. Thrown out: you take 1.",
+      "The TV keeps the tally."
+    ],
+    "tips": [
+      "The host can keep it running in the background while you play something else. The other game pauses for each spin.",
+      "Nobody is picked twice in a row, and everyone comes up once before anyone comes up again.",
+      "Look after each other. Anyone can sit out, and nobody has to drink alcohol."
+    ]
+  },
+  "letters": {
+    "goal": "Find words in the letter grid that nobody else finds.",
+    "need": [
+      "1 to 16 players, about 5–15 minutes."
+    ],
+    "setup": [
+      "The host picks a 4 × 4 or 5 × 5 grid and rounds of 90 seconds, 2 minutes or 3 minutes."
+    ],
+    "turn": [
+      "Swipe across the letters on your phone, then let go to send the word.",
+      "Letters must touch, and diagonals count. Each tile is used once per word.",
+      "Words need at least 3 letters. The Qu tile counts as two.",
+      "Tap a word in your list to take it back.",
+      "When time is up you have 40 seconds to challenge fake words. A word is out if at least half of the players who didn’t find it say it isn’t real."
+    ],
+    "scoring": [
+      "3 or 4 letters: 1 point. 5 letters: 2. 6 letters: 3. 7 letters: 5. 8 or more: 11.",
+      "Words that two or more players found score nothing."
+    ],
+    "win": [
+      "Highest total when you stop playing."
+    ],
+    "tips": [
+      "Slide back over the letter before to undo the last one.",
+      "There’s no dictionary, so your group decides what counts."
+    ],
+    "house": [
+      "Words several people found: Score nothing [usual] / Score for everyone",
+      "Shortest word: 3 letters [usual] / 4 letters"
+    ]
+  },
+  "line": {
+    "goal": "Your team needs five chips in a row: across, down or diagonal.",
+    "need": [
+      "2 to 12 players in 2 or 3 teams, about 20–40 minutes."
+    ],
+    "setup": [
+      "Real cards (the default) or on screen? With real cards, shuffle two decks together without jokers and deal the number shown on the TV.",
+      "The host picks 2 or 3 teams and a time limit per turn. Sit so that the teams alternate.",
+      "The board shows every card except the jacks twice, shuffled fresh each game.",
+      "On screen, your hand is on your phone. Either way it’s 3 to 7 cards, fewer with more players.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "With real cards: play one, tap its space on your phone, then draw a new card. Tap the jack buttons first if you played a jack.",
+      "Tap a card. Only your phone shows where it can go, and you can change your mind.",
+      "Pick a spot. Your team’s chip lands on it and you draw a new card.",
+      "Two-eyed jacks (♦ ♣) go on any free space.",
+      "One-eyed jacks (♠ ♥) remove an opponent’s chip, unless it’s part of a finished line.",
+      "If both spaces for a card are taken, it’s dead. You can swap one dead card per turn and still play."
+    ],
+    "win": [
+      "With 2 teams, the first to 2 lines wins. With 3 teams, 1 line is enough."
+    ],
+    "tips": [
+      "The four ★ corners count for every team.",
+      "Two lines of your team can share one space.",
+      "If your time runs out, your turn is skipped.",
+      "Don’t show your cards or tell teammates what you hold."
+    ],
+    "house": [
+      "Lines to win: The usual (2 with two teams, 1 with three) [usual] / 1 / 2 / 3",
+      "Swapping a dead card: Then still play [usual] / Uses your turn"
+    ]
+  },
+  "fib": {
+    "goal": "Write fake answers that fool your friends, and spot the real one.",
+    "need": [
+      "3 to 16 players, about 15–20 minutes."
+    ],
+    "setup": [
+      "The host picks Facts, Friends or a mix, and 5, 8 or 12 rounds."
+    ],
+    "turn": [
+      "Fact rounds: a strange but true fact appears with a gap. You have 75 seconds to write a fake answer that sounds real.",
+      "All the fakes appear with the truth. You have 40 seconds to vote for the one you believe.",
+      "Friend rounds: a question about someone here. Write your funniest answer, then vote for your favourite."
+    ],
+    "scoring": [
+      "Finding the truth: +2.",
+      "Each player your fake fools: +1.",
+      "Friend rounds: +1 for every vote you get."
+    ],
+    "win": [
+      "Highest score after the last round."
+    ],
+    "tips": [
+      "You can’t vote for your own answer.",
+      "If you type the real answer by accident, you’ll be asked for a fake one."
+    ]
+  },
+  "ludo": {
+    "goal": "Bring all your tokens around the board and home before anyone else.",
+    "need": [
+      "2 to 4 players, about 20–40 minutes."
+    ],
+    "setup": [
+      "Real dice (the default) or on screen? With real dice you roll at the table and tap in what you got. It runs on trust. On screen, the TV throws them.",
+      "The host picks 2 or 4 tokens each, whether only a 6 or also a 1 brings a token out, and whether you stop at the first winner or play for every place.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Roll the die, or roll it on your phone if you’re playing on screen.",
+      "A 6 (or a 1, if you chose that) brings a token out of base.",
+      "Otherwise pick a token to move. If only one move is possible, it’s played for you.",
+      "Land on a single rival token to send it back to base.",
+      "You roll again after a 6, after sending someone back, and after getting a token home."
+    ],
+    "win": [
+      "First to get every token home wins. You need the exact number for the last step."
+    ],
+    "tips": [
+      "Star squares and the coloured start squares are safe.",
+      "Two tokens of one colour on the same square can’t be sent back.",
+      "Three 6s in a row and you lose the turn."
+    ],
+    "house": [
+      "Three 6s in a row: Lose the turn [usual] / Keep rolling",
+      "Two tokens together: Are safe [usual] / Are a wall (safe, and rivals can’t pass) / Can both be sent back",
+      "Sending a rival back, or getting home: Roll again [usual] / No extra roll",
+      "The last step home: Needs the exact number [usual] / Any high enough number"
+    ]
+  },
+  "heist": {
+    "goal": "The Crew needs three clean jobs out of five. The Moles hiding among them need to sabotage three.",
+    "need": [
+      "5 to 10 players, about 30–45 minutes. Nobody gets knocked out."
+    ],
+    "setup": [
+      "Roles are dealt in secret: 2 Moles with 5–6 players, 3 with 7–9, 4 with 10.",
+      "The Moles know each other. One Crew member, the Insider, knows who the Moles are.",
+      "Optional: the Lookout sees the Insider and the Decoy but not which is which. The Ghost is a Mole the Insider can’t see (7 or more players)."
+    ],
+    "turn": [
+      "The leader picks a team for the next job. The TV shows how many people it takes.",
+      "Everyone votes on that team at once. It needs more than half to say yes.",
+      "Voted down? The next player leads. Five rejected teams in a row and the Moles win.",
+      "Approved? Each person on the job secretly plays clean or sabotage. Only Moles can sabotage.",
+      "One sabotage ruins the job. With 7 or more players, the fourth job takes two."
+    ],
+    "win": [
+      "Three sabotaged jobs: the Moles win.",
+      "Three clean jobs: the Moles get one guess at who the Insider is. If they’re right, they steal the win. If not, the Crew wins."
+    ],
+    "tips": [
+      "Insider: steer people without sounding too sure.",
+      "Remember who picked and who approved the teams that went wrong."
+    ],
+    "house": [
+      "Four teams voted down in a row: One last vote (fail it and the Moles win) [usual] / The fifth team just goes (without a vote)"
+    ]
+  },
+  "printer": {
+    "goal": "You run a central bank and money is endless. Buy the best collection of companies, without printing the most money.",
+    "need": [
+      "3 to 6 players, about 30–45 minutes."
+    ],
+    "setup": [
+      "Everyone gets a country. 12 companies are sold with 3–4 players, 15 with 5, and 18 with 6."
+    ],
+    "turn": [
+      "A company goes up for sale. The Chair makes an open bid of at least $1.",
+      "Everyone else bids in secret: any whole amount, or $0.",
+      "The highest bid buys it. The Chair never wins a tie, and decides who does.",
+      "Only the buyer and the Chair know the price. Once per game, you can look at the price of a sale you weren’t part of.",
+      "The next player becomes the Chair."
+    ],
+    "scoring": [
+      "Each company: its stars, 1 to 4.",
+      "2, 3 or 4 in the same industry: +3, +6 or +10.",
+      "3, 4 or 5 different industries: +3, +6 or +10.",
+      "Companies from your own country: +2 each.",
+      "Bidding exactly $0 and not buying: +1 each time, up to 4.",
+      "Printing the least money overall: +6."
+    ],
+    "win": [
+      "Most points wins, but whoever printed the most money in total goes bust and can’t win."
+    ],
+    "tips": [
+      "You don’t need to spend little. You need someone else to spend more."
+    ]
+  },
+  "settle": {
+    "goal": "Build trails, cabins and towns, and be first to the target score on your own turn: 8, 10 or 12 points.",
+    "need": [
+      "2 to 6 players, about 60–90 minutes. With 5 or 6, the map is bigger."
+    ],
+    "setup": [
+      "Real dice (the default) or on screen? With real dice you roll at the table and tap in what you got. It runs on trust. On screen, the TV throws them.",
+      "Everyone places a cabin and a trail, then once more in reverse order. The second cabin gives you your first goods.",
+      "Cabins need a gap: never on a corner right next to another cabin or town.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Roll. Every hex with that number makes goods: 1 for each cabin on its corners, 2 for each town.",
+      "Trade with the other players, or with the bank at 4 for 1. A cabin at a dock gets you 3 for 1 or 2 for 1.",
+      "Build: tap a spot on the map, then confirm it.",
+      "End your turn."
+    ],
+    "scoring": [
+      "Cabin: 1 point. Town: 2 points. A town replaces a cabin.",
+      "Longest trail, at least 5 long: 2 points.",
+      "Most scarecrows used, at least 3: 2 points.",
+      "Landmark lucky find: 1 secret point."
+    ],
+    "win": [
+      "First to reach the target on their own turn."
+    ],
+    "tips": [
+      "Costs: trail 🪵🧱, cabin 🪵🧱🐑🌾, town 🌾🌾🪨🪨🪨, lucky find 🐑🌾🪨.",
+      "On a 7 nobody gets goods. Anyone with more than 7 cards drops half. Then the player who rolled moves the raccoon to a different hex, where it stops the goods, and steals a card from a neighbour there.",
+      "You can use one lucky find per turn, but not on the turn you buy it.",
+      "6 and 8 come up most often, apart from 7."
+    ],
+    "house": [
+      "A 7 in the first two rounds: Counts as usual [usual] / Roll again (the raccoon stays asleep)",
+      "The raccoon and low scorers: Goes anywhere [usual] / Leaves them alone (nobody with 2 points or fewer)",
+      "On a 7, you drop half with more than: 7 cards [usual] / 9 cards / Never"
+    ]
+  },
+  "dicecup": {
+    "goal": "Dice for any game you already know. There’s nothing to win here.",
+    "need": [
+      "2 to 14 players.",
+      "Real dice if you have them. If not, the TV throws them."
+    ],
+    "setup": [
+      "Pick real dice or dice on the screen, how many (1 to 6), and whether turns go as you joined or shuffled.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "When the dice reach you, roll. With real dice, tap in what each one shows.",
+      "Roll again if your game allows it, then pass the dice on.",
+      "The TV shows the last roll and a running total for everyone."
+    ],
+    "tips": [
+      "No dice to hand for one roll? Use “Roll on the screen” just that once.",
+      "The host can set the totals back to 0 or change the number of dice at any time.",
+      "If someone’s phone is asleep, the TV can pass the dice for them."
+    ]
+  },
+  "cardtable": {
+    "goal": "A card table with no rules built in. Play any card game you know, by your own rules.",
+    "need": [
+      "2 to 10 players.",
+      "Real cards if you have them. If not, hands are on your phones."
+    ],
+    "setup": [
+      "Pick real cards or cards on the screen, how many to deal each, and whether you take turns.",
+      "On screen you also pick 1 to 3 decks, jokers or none, whether cards land face up or face down, and whether hands are secret or shown on the TV.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Real cards: play as you always do. Tap End turn when you’re done so the TV shows who’s next.",
+      "On screen: tap one or more cards, then play them face up or face down.",
+      "Draw a card, pick up the last play, or tap “I won these” to take everything on the table.",
+      "Anyone can turn over the last cards played face down."
+    ],
+    "scoring": [
+      "Each player adds or takes away their own points."
+    ],
+    "tips": [
+      "New deal moves the deal to the next player and keeps the scores.",
+      "The app doesn’t check your moves. If something goes wrong, sort it out at the table."
+    ]
+  },
+  "bluff": {
+    "goal": "Get rid of all your cards. Lie if you have to.",
+    "need": [
+      "3 to 10 players, about 10–25 minutes.",
+      "One deck, or two for 7 or more players. Real cards or on screen."
+    ],
+    "setup": [
+      "Every card is dealt out. With real cards, deal them yourselves, one at a time, starting with whoever the TV names.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "The first player puts 1 or more cards face down and names a rank, such as “three queens”. It can be a lie.",
+      "The next player adds cards and says they’re the same rank, or passes.",
+      "Anyone can call the last player’s bluff until someone else plays.",
+      "If any of those cards is something else, the liar takes the whole pile. If they were all true, the caller takes it.",
+      "Whoever was right starts the next round.",
+      "If everyone passes, the pile is out of the game and the last player to play starts again."
+    ],
+    "win": [
+      "When you play your last cards, the others have 12 seconds to call it. If nobody does, or you told the truth, you win."
+    ],
+    "tips": [
+      "You can put down at most 4 cards at once, or 8 with two decks.",
+      "With real cards, the app counts how many cards each player should have."
+    ],
+    "house": [
+      "What you have to say: Same rank all round [usual] / One rank higher each time (and no passing)",
+      "After a call, who starts: Whoever was right [usual] / Whoever took the pile"
+    ]
+  },
+  "tw28": {
+    "goal": "Win at least as many points in tricks as your side bid, or stop the other side doing it.",
+    "need": [
+      "Exactly 4 players in two pairs, about 20–40 minutes.",
+      "32 cards: 7 to ace in every suit. Real cards or on screen."
+    ],
+    "setup": [
+      "Partners sit opposite each other. The host can change the pairs.",
+      "In every suit the order is J, 9, A, 10, K, Q, 8, 7, with the jack highest.",
+      "Everyone gets four cards. After the bidding, everyone gets four more.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Bidding: the player after the dealer has to bid at least 14, or may ask for a new deal if they hold no points. Everyone else bids higher or passes, until three players pass in a row. To bid over your own partner you need 20 or more.",
+      "The highest bidder hides one card face down. Its suit is trump, and only they know it.",
+      "After the second deal, the bidding side may raise their bid to 24 or more.",
+      "Play: follow the suit that was led if you can. The highest card of that suit wins the trick, and the winner leads next.",
+      "If you can’t follow suit, play anything, or first ask to see the trump. If you ask, you must play a trump if you have one.",
+      "Once the trump is shown, trumps beat every other suit. Cards of that suit played before it was shown don’t count as trumps.",
+      "Until then, the bidder can’t lead or throw away cards of the trump suit, unless they have nothing else to lead."
+    ],
+    "scoring": [
+      "Jack 3, nine 2, ace 1, ten 1: 28 points in all.",
+      "Bid 14 to 19: win 1 game point, or lose 2. Bid 20 to 24: win 2 or lose 3. Bid 25 or more: win 3 or lose 4."
+    ],
+    "win": [
+      "The host picks 5 or 10. A side wins by reaching that many game points, or when the other side falls to minus that many."
+    ],
+    "tips": [
+      "Cards are dealt again if one player holds all four jacks, or if the bidding side turns out to hold every trump.",
+      "In Kerala the turn passes to the right. Sit so that the order on the screen matches your table.",
+      "With real cards, the app keeps the bid, the hidden trump and the score. Type in the points at the end of the hand."
+    ],
+    "house": [
+      "Lowest first bid: 14 [usual] / 15 / 16",
+      "Bidding over your partner: Needs 20 or more [usual] / Any higher bid",
+      "After asking for the trump: You must play one [usual] / Play anything"
+    ]
+  },
+  "seep": {
+    "goal": "Capture cards worth points and get 100 points ahead of the other pair. That lead is called a baazi.",
+    "need": [
+      "Exactly 4 players in two pairs, about 30–60 minutes.",
+      "One deck of 52 cards. Real cards or on screen."
+    ],
+    "setup": [
+      "Partners sit opposite each other. The host picks how many baazis to play to.",
+      "Ace is 1, jack 11, queen 12 and king 13.",
+      "Four cards go to the first player and four to the floor. The first player names a house from 9 to 13 that matches one of their cards. If they can’t, the cards are dealt again.",
+      "Their first turn has to use that value. Then everyone gets the rest of the cards.",
+      "Something typed in wrong? For 30 seconds anyone can tap Protest. The game pauses, and the VIP or the TV corrects it, undoes it or lets it stand."
+    ],
+    "turn": [
+      "Play one card. Tap it on your phone to see everything it can do.",
+      "Pick up: take every card, set of cards and house that adds up to your card. You have to take all of them.",
+      "Make a house: put your card with loose cards to make 9 to 13. You need another card of that value in your hand, and you have to keep it until the house is gone.",
+      "Add to a house with cards that make the same value. It becomes pukka, which means nobody can change it.",
+      "Break another player’s simple house by adding a card that makes it worth more, if you hold a card of the new value.",
+      "If your card can’t pick anything up, you can leave it on the floor."
+    ],
+    "scoring": [
+      "Spades are worth their value, from 1 to 13. The other aces are 1 each and the 10♦ is 6. That’s 100 points.",
+      "Clear the whole floor for a seep: 50 points, 25 on the very first turn, and nothing on the last card.",
+      "Cards left on the floor at the end go to the side that last picked something up."
+    ],
+    "win": [
+      "The difference is carried from deal to deal. Get 100 ahead and you win a baazi.",
+      "A side that takes fewer than 9 card points in a deal loses the baazi straight away."
+    ],
+    "tips": [
+      "A house can only be picked up by a card of its exact value.",
+      "The side that’s behind deals.",
+      "With real cards, the app keeps the score. Type in one side’s card points and any seeps."
+    ],
+    "house": [
+      "Under 9 card points in a deal: Loses the baazi [usual] / Just counts",
+      "Seep on the very first turn: 25 points [usual] / 50 points",
+      "Clearing the floor with the last card: Isn’t a seep [usual] / Is a seep"
+    ]
+  }
+}

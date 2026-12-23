@@ -1,0 +1,4 @@
+{
+  "production": { "site": "" },
+  "dev": { "site": "http://localhost:3050" }
+}

@@ -1,0 +1,23 @@
+{
+  "appId": "app.partynight.host",
+  "appName": "Party Night",
+  "webDir": "www",
+  "backgroundColor": "#0a0a0b",
+  "server": {
+    "allowNavigation": ["127.0.0.1", "localhost"],
+    "cleartext": true
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a0a0b"
+  },
+  "android": {
+    "backgroundColor": "#0a0a0b"
+  },
+  "plugins": {
+    "Nodejs": {
+      "nodeDir": "nodejs",
+      "startMode": "auto"
+    }
+  }
+}

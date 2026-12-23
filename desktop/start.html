@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<title>Party Night</title>
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<main>
+  <img class="logo" src="icon.svg" alt="">
+  <h1>Party <span>Night</span></h1>
+  <p class="lead">Games on this screen, everyone plays on their phone.</p>
+  <button id="host" class="go">Host a party</button>
+  <p id="status" class="status" role="status"></p>
+  <div id="update" class="update" hidden>
+    <span id="updatetext" role="status"></span>
+    <button id="updatebtn" type="button">Update and restart</button>
+  </div>
+  <ul class="tips">
+    <li>Put this window on the TV (AirPlay, cast or HDMI) and make it full screen.</li>
+    <li>Guests join on the same Wi-Fi: scan the QR code, no app needed.</li>
+    <li>Keep this window open while you play. The games run here.</li>
+  </ul>
+  <p class="version"><span id="version"></span> · <button id="check" type="button" class="link">Check for updates</button></p>
+</main>
+<script src="start.js"></script>
+</body>
+</html>

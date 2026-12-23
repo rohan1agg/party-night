@@ -1,0 +1,76 @@
+{
+  "name": "partynight-desktop",
+  "productName": "Party Night",
+  "version": "1.1.2",
+  "description": "Party Night host for Mac and Windows: click Host a party, put the window on the TV.",
+  "main": "boot.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "prepare-app": "node scripts/prepare-app.js",
+    "start": "npm run prepare-app && electron .",
+    "dist:mac": "npm run prepare-app -- --published --production && electron-builder --mac",
+    "dist:win": "npm run prepare-app -- --published --production && electron-builder --win",
+    "pack:mac": "sh scripts/pack-mac.sh",
+    "pack:mac:dev": "sh scripts/pack-mac.sh dev",
+    "build-update": "node scripts/build-app-update.js",
+    "test": "node tests/update.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.partynight.desktop",
+    "productName": "Party Night",
+    "files": [
+      "boot.js",
+      "updater.js",
+      "main.js",
+      "preload.js",
+      "start.html",
+      "start.css",
+      "start.js",
+      "icon.svg",
+      "app/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.party-games",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "Party-Night-mac.${ext}",
+      "icon": "build/icon.icns"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Party-Night-windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true
+    },
+    "dmg": {
+      "title": "Party Night"
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    }
+  }
+}

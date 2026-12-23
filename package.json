@@ -1,0 +1,24 @@
+{
+  "name": "partynight",
+  "version": "1.0.0",
+  "description": "Party games on a TV, played with your phones. Runs on your own Wi-Fi, no accounts.",
+  "main": "server.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "PN_DEV=1 node server.js",
+    "test": "node tests/fuzz.js && node tests/engine.js && node tests/rules.js && node tests/variants.js && node tests/updates.js && node tests/security.js",
+    "release": "node scripts/release.js",
+    "keygen": "node scripts/keygen.js",
+    "build-bundle": "node scripts/build-bundle.js",
+    "build-packs": "node scripts/build-packs.js",
+    "build-site": "node scripts/build-site.js",
+    "site": "node scripts/site-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
