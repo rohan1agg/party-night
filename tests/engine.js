@@ -82,14 +82,15 @@ ok('what was played is remembered on this device only, and can be cleared', () =
   let plays = []; const E = createEngine({ random: Math.random, log() {}, sessionChanged() {}, toggleAddress() {}, lobbyInfo: () => ({ qrSvg: '' }), plays: () => plays, played: (p) => plays.push(p), clearPlays: () => { plays = []; } });
   const ids = joinAll(E, 5); assert(!json(E, 'tv').includes('Picked for you'));
   start(E, 'spy'); assert.equal(E.viewFor('tv').rules.id, 'spy'); assert.equal(E.viewFor(ids[1]).rules.id, 'spy'); run(E, 10 * 60000); E.handle('tv', { type: 'endGame' });
-  assert.equal(plays.length, 1); assert.deepEqual(Object.keys(plays[0]).sort(), ['at', 'done', 'g', 'ms', 'n']); assert.equal(plays[0].n, 5);
+  assert.equal(plays.length, 1); assert.deepEqual(Object.keys(plays[0]).sort(), ['at', 'done', 'g', 'ms', 'n', 'p']); assert.equal(plays[0].n, 5); assert.deepEqual(plays[0].p, ids, 'who played, by id'); assert(!/name/i.test(JSON.stringify(plays)));
   assert(json(E, 'tv').includes('Picked for you') && json(E, ids[0]).includes('Picked for you') && !json(E, ids[1]).includes('Picked for you'), 'the TV and the VIP see it');
   E.handle(ids[1], { type: 'clearPlays' }); assert.equal(plays.length, 1); E.handle('tv', { type: 'clearPlays' }); assert.equal(plays.length, 0); assert(!E.viewFor('tv').rules);
 });
 ok('everyone in the lobby can read about every game, but only the VIP can start one', () => {
   const E = createEngine({ random: Math.random, log() {}, sessionChanged() {}, toggleAddress() {}, lobbyInfo: () => ({ qrSvg: '' }) }), ids = joinAll(E, 4);
   const cards = (who) => E.viewFor(who).components.filter(c => c.t === 'shelf').flatMap(c => c.items);
-  const vip = cards(ids[0]), guest = cards(ids[1]); assert.equal(new Set(guest.map(c => c.id)).size, 20); assert.deepEqual(guest.map(c => c.id).sort(), vip.map(c => c.id).sort());
+  const vip = cards(ids[0]), guest = cards(ids[1]); assert.equal(new Set(guest.map(c => c.id)).size, 27); assert(!guest.some(c => c.id === 'dicecup'), 'Dice Cup is put away');
+  for (const who of ['tv', ids[0], ids[1]]) { const l = E.viewFor(who).components.filter(Boolean); assert.deepEqual(l.find(c => c.t === 'gamefilter').items.map(i => i.row), l.filter(c => c.t === 'shelf' && !c.title.startsWith('⭐')).map(c => c.title), 'a filter button for every row'); } assert.deepEqual(guest.map(c => c.id).sort(), vip.map(c => c.id).sort());
   assert(vip.every(c => c.play && c.button)); assert(guest.every(c => !c.play && !c.button && c.about)); assert(!json(E, ids[1]).includes('playGame'));
   E.handle(ids[1], { type: 'playGame', gameId: 'spy' }); assert(!E.viewFor('tv').rules, 'a guest can’t start a game even by asking directly');
 });
@@ -108,7 +109,7 @@ ok('house rules: every game opens with the last choices, and one tap brings back
   let kept = {}; const mk = () => createEngine({ random: Math.random, log: (t) => { if (/error/i.test(t)) throw new Error(t); }, sessionChanged() {}, toggleAddress() {}, lobbyInfo: () => ({ qrSvg: '' }), houseRules: () => kept, keepHouseRules: (o) => { kept = JSON.parse(JSON.stringify(o)); } });
   const all = GAME_FILES.map(f => require('../bundle/games/' + f)), none = ['printer'];
   // every choice on every setup screen: tap it, start the game again, and it is still chosen
-  const acts = (o, out = []) => { if (o && typeof o === 'object') { if (o.act && H.TYPES.includes(o.act.type)) out.push(o); Object.values(o).forEach(x => acts(x, out)); } return out; };
+  const acts = (o, out = []) => { if (o && typeof o === 'object') { if (o.t === 'num') { [...new Set([o.min, o.max])].filter(v => v !== o.value).forEach(v => out.push({ act: Object.assign({}, o.act, { [o.name]: v }) })); return out; } if (o.act && H.TYPES.includes(o.act.type)) out.push(o); Object.values(o).forEach(x => acts(x, out)); } return out; };
   for (const G of all) {
     assert(H.RULES[G.id] || none.includes(G.id), G.id + ' has house rules'); if (none.includes(G.id)) continue;
     const E = mk(), ids = joinAll(E, Math.max(G.min, Math.min(G.max, 6))); kept = {}; start(E, G.id);
@@ -163,14 +164,10 @@ ok('typed-in results can be protested, corrected or undone, in every game that h
   cases.push(['settle', () => { const p = whose.settle(st(E)); act(E, p, { type: 'roll', face: 2 }); act(E, p, { type: 'roll', face: 3 }); return p; }, [{ face: 1 }, { face: 1 }], s => (s.dice || []).join() === '1,1', place]);
   for (const g of Object.keys(enter)) cases.push([g, () => { const p = whose[g](st(E)); enter[g].forEach(face => act(E, p, { type: 'roll', face })); return p; }, enter[g].map((f, i) => ({ face: i + 5 })), g === 'tycoon' ? s => s.dice.join() === '5,6' : g === 'ludo' ? s => JSON.stringify(s).includes('5') : s => s.now.join() === '5,6']);
   cases.push(['line', () => { const s = st(E), p = s.pids[s.turn], i = s.board.findIndex(c => c && c !== '★' && /[SHDC]$/.test(c)); act(E, p, { type: 'play', i }); return p; }, null]);
-  cases.push(['bluff', () => { const s = st(E), p = s.pids[s.turn]; act(E, p, { type: 'many', n: 2 }); act(E, p, { type: 'play', rank: 'Q' }); return p; }, [{ i: 2 }], s => s.pile[0].n === 4 && s.rank === 'Q']);
   cases.push(['cardtable', () => { act(E, ids[1], { type: 'score', values: { pts: 50 } }); return ids[1]; }, [{ values: { pts: 5 } }], s => s.score[ids[1]] === 5]);
-  cases.push(['seep', () => { act(E, ids[1], { type: 'points', values: { pts: 60, s0: 50, s1: 0 } }); return ids[1]; }, [{ values: { pts: 40, s0: 0, s1: 0 } }], s => s.result.pts[0] === 40]);
-  cases.push(['tw28', () => { for (let k = 0; k < 40 && st(E).phase !== 'play'; k++) { const s = st(E); if (s.phase === 'bid') E.handle(s.pids[s.turn % 4], s.bidder ? { type: 'pass' } : { type: 'bid', n: 14 }); else if (s.phase === 'trump') act(E, s.bidder, { type: 'suit', suit: 'H' }); else s.pids.forEach(p => E.handle(p, { type: 'pass' })); } assert.equal(st(E).phase, 'play'); return ids[2]; }, 'later']);
   for (const [g, type, fix, right, prep] of cases) {
     go(g); if (prep) prep(); let before;
-    if (fix === 'later') { type(); before = clean(st(E)); act(E, ids[2], { type: 'points', values: { pts: 20 } }); }
-    else { before = clean(st(E)); type(); }
+    before = clean(st(E)); type();
     const who = claim(E).who, other = ids.find(p => p !== who && p !== vip), n = () => claim(E).at;
     assert(bar(E, other), g + ': others can protest'); assert(bar(E, vip).label === 'Fix or undo'); if (who !== vip) assert.equal(bar(E, who).label, 'Oops, wrong');
     const after = clean(st(E)); act(E, other, { type: 'protest', n: n() }); assert(claim(E).since); assert.equal(E.viewFor(other).title, 'Protest!'); assert(json(E, 'tv').includes('protests') && json(E, vip).includes('It stands') && !json(E, other).includes('It stands'));
@@ -178,10 +175,10 @@ ok('typed-in results can be protested, corrected or undone, in every game that h
     act(E, vip, { type: 'claimKeep', n: n() }); assert.equal(clean(st(E)), after); assert(!bar(E, other)); E.handle(other, { type: 'protest', n: n() }); assert(!claim(E).since, 'settled is settled');
     act(E, 'tv', { type: 'claimOpen', n: n() }); act(E, 'tv', { type: 'claimUndo', n: n() }); assert.equal(clean(st(E)), before, g + ' is back as it was'); assert(!claim(E));
     if (g === 'line') assert.equal(st(E).chips.filter(x => x != null).length, 0);
-    const doFix = fix === 'later' ? [{ values: { pts: 9 } }] : fix; if (!doFix) continue;
-    if (fix === 'later') act(E, ids[2], { type: 'points', values: { pts: 20 } }); else type();
-    act(E, vip, { type: 'claimOpen', n: n() }); const at = n(); doFix.forEach(m => act(E, vip, Object.assign({ type: 'claimFix', n: at }, m)));
-    assert(!claim(E).since && claim(E).settled && claim(E).who === who, g + ' corrected'); assert((right || (s => s.result.got === 9 || JSON.stringify(s.result).includes('9')))(st(E)), g + ' has the right value');
+    if (!fix) continue;
+    type();
+    act(E, vip, { type: 'claimOpen', n: n() }); const at = n(); fix.forEach(m => act(E, vip, Object.assign({ type: 'claimFix', n: at }, m)));
+    assert(!claim(E).since && claim(E).settled && claim(E).who === who, g + ' corrected'); assert(right(st(E)), g + ' has the right value');
     act(E, vip, { type: 'claimOpen', n: n() }); act(E, vip, { type: 'claimUndo', n: n() }); assert.equal(clean(st(E)), before, g + ': a correction can be undone too');
   }
   // time: thirty seconds to protest, timers wait while it's open, a protest can be taken back, and it survives a restart

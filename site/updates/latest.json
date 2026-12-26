@@ -1,7 +1,7 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "api": 2,
-  "file": "partynight-games-1.0.5.json",
-  "sha256": "da2cbe0a32bbf2ce888abeeee05747289c478b24cc48043f33784c2e255e15a4",
-  "signature": "Xhl+SaejoU+cIsikMW7nFZIHcmIlw2okCSvelfAWPrUthb9H4M0e6erkLX/d00UWOkCb0Ot4DgS2NJLoS7SaDg=="
+  "file": "partynight-games-1.0.6.json",
+  "sha256": "47c99e12d9dc822b8d62f4f33bcf3e3e825e07ec5d5437ed6e00bae817d73b6e",
+  "signature": "QvYjKdEqk27A8XTxORuTs/1eLdijAYkwvd1lrT3CcC9Fft6+/i/XC8YhA+S0ICEauN1fQyUDJG20XoGuQ0juAg=="
 }

@@ -3,6 +3,7 @@
 // A table rule stays in force until the next new rule. Anyone can report a rule-breaker; the group votes.
 // "Sips" can always be water, a dare or a push-up: the game only keeps count.
 
+const N = require('../num');
 const RULES = {
   chill: [
     'No first names: call people by a nickname',
@@ -78,7 +79,7 @@ const FATES = [
 
 const SPIN_MS = 5200;
 const VOTE_MS = 25000;
-const minutes = [2, 4, 7, 10];
+const minutes = N.R(1, 60, { stops: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 45, 60], unit: 'min' });
 
 function weighted(ctx, list) {
   let r = ctx.rint(0, list.reduce((a, f) => a + f.w, 0) - 1);
@@ -90,7 +91,7 @@ const SIMPLE = [
   { id: 'sip', w: 7, text: 'Take a sip', sips: 1 },
   { id: 'shot', w: 2, text: 'Down a shot', sips: 1, shot: true },
 ];
-const HOUR = 3600000, LIMITS = [0, 3, 5, 8];
+const HOUR = 3600000, LIMITS = N.R(1, 30, { words: { 0: 'No limit' }, unit: 'times' });
 const lastHour = (s, p, now) => (s.drawn[p] || []).filter(t => now - t < HOUR);
 // Who's next: like drawing names from a hat. Everyone comes up once before anyone comes up again, never the
 // same person twice in a row, and nobody more often per hour than the house rule allows.
@@ -162,8 +163,8 @@ module.exports = {
       if (!host) return 'Only the TV or VIP can change settings';
       if (m.key === 'intensity' && Object.prototype.hasOwnProperty.call(RULES, m.value)) s.intensity = m.value;
       if (m.key === 'simple' && s.phase === 'setup') s.simple = !!m.value;
-      if (m.key === 'limit' && LIMITS.includes(Number(m.value))) s.limit = Number(m.value);
-      if (m.key === 'every' && minutes.includes(Number(m.value))) { s.every = Number(m.value); if (s.phase === 'idle') s.nextSpin = ctx.now() + s.every * 60000; }
+      if (m.key === 'limit' && N.fit(m.value, LIMITS) !== null) s.limit = Number(m.value);
+      if (m.key === 'every' && N.fit(m.value, minutes)) { s.every = Number(m.value); if (s.phase === 'idle') s.nextSpin = ctx.now() + s.every * 60000; }
       return;
     }
     if (m.type === 'begin' && s.phase === 'setup') {
@@ -238,8 +239,8 @@ module.exports = {
     const settings = [
       s.phase === 'setup' ? seg('simple', 'How to play', [[false, '🎡 Full', 'rules, dares, questions'], [true, '🥤 Simple', 'just a sip or a shot']]) : null,
       s.simple ? null : { t: 'seg', label: 'Vibe', items: [{ label: '😌 Chill', selected: s.intensity === 'chill', act: { type: 'set', key: 'intensity', value: 'chill' } }, { label: '🌶️ Spicy', selected: s.intensity === 'spicy', act: { type: 'set', key: 'intensity', value: 'spicy' } }] },
-      { t: 'seg', label: 'Spin the wheel every', items: minutes.map(v => ({ label: `${v} min`, selected: s.every === v, act: { type: 'set', key: 'every', value: v } })) },
-      seg('limit', 'House rule: most times one person can be picked per hour', LIMITS.map(v => [v, v ? `${v} times` : 'No limit'])),
+      N.num('Spin the wheel every', s.every, minutes, { type: 'set', key: 'every' }, { name: 'value' }),
+      N.num('Most picks for one person', s.limit, LIMITS, { type: 'set', key: 'limit' }, { name: 'value', sub: 'In an hour' }),
     ];
     if (s.phase === 'setup') {
       return { title: 'Sip Roulette', components: [

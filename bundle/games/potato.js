@@ -151,7 +151,7 @@ module.exports = {
     }
     if (s.phase === 'boom') {
       return { title: 'BOOM', theme: 'danger', components: [
-        { t: 'boom', text: `${ctx.name(s.boom.who)} exploded!`, sub: (reason(s) ? reason(s) + '. ' : '') + (s.boom.out ? 'They are out of the game.' : `${s.lives[s.boom.who]} ${s.lives[s.boom.who] === 1 ? 'life' : 'lives'} left. They start the next round.`) },
+        { t: 'boom', at: s.until - 5000, text: `${ctx.name(s.boom.who)} exploded!`, sub: (reason(s) ? reason(s) + '. ' : '') + (s.boom.out ? 'They are out of the game.' : `${s.lives[s.boom.who]} ${s.lives[s.boom.who] === 1 ? 'life' : 'lives'} left. They start the next round.`) },
         s.drinks ? { t: 'banner', cls: 'warn', text: `🍻 ${ctx.name(s.boom.who)} drinks ${sips(s)} sips` } : null,
         scoreboard,
       ].filter(Boolean) };
@@ -165,7 +165,7 @@ module.exports = {
   phone(s, pid, ctx) {
     const me = { t: 'p', text: `Lives: ${s.lives[pid] > 0 ? '❤️'.repeat(s.lives[pid]) : 'OUT'}`, cls: 'muted' };
     if (s.phase === 'intro') return { title: 'Hot Potato', components: [{ t: 'big', text: 'Get ready!', sub: 'When the bomb is yours: answer, then throw it fast.' }].concat(ctx.isHost(pid) ? [catPicker(s), drinkPicker(s), { t: 'buttons', items: [{ label: 'Start', cls: 'primary', act: { type: 'go' } }] }] : [], [me]) };
-    if (s.phase === 'boom') return { title: 'BOOM', theme: 'danger', components: [{ t: 'boom', text: s.boom.who === pid ? 'You exploded!' : `${ctx.name(s.boom.who)} exploded!`, sub: reason(s) }, s.drinks && s.boom.who === pid ? { t: 'banner', cls: 'warn', text: `🍻 Drink ${sips(s)} sips` } : null, me].filter(Boolean) };
+    if (s.phase === 'boom') return { title: 'BOOM', theme: 'danger', components: [{ t: 'boom', at: s.until - 5000, me: s.boom.who === pid, text: s.boom.who === pid ? 'You exploded!' : `${ctx.name(s.boom.who)} exploded!`, sub: reason(s) }, s.drinks && s.boom.who === pid ? { t: 'banner', cls: 'warn', text: `🍻 Drink ${sips(s)} sips` } : null, me].filter(Boolean) };
     if (s.phase === 'over') return { title: 'Hot Potato', components: [{ t: 'big', label: 'Winner', text: s.winner === pid ? 'You win! 🏆' : ctx.name(s.winner), sub: s.drinks && s.winner === pid ? 'Hand out 3 sips 🍻' : undefined, color: ctx.color(s.winner) }] };
     if (s.lives[pid] <= 0) return { title: 'Hot Potato', components: [{ t: 'big', text: 'You’re out', sub: 'Cheer (or heckle) from the sidelines.', color: '#a39fc0' }] };
     if (s.holder !== pid) {

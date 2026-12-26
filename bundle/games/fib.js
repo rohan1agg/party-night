@@ -5,6 +5,7 @@
 //  • Friends: a prompt about someone in the room. Everyone writes an answer; everyone votes for their favourite.
 //    +1 per vote.
 
+const N = require('../num'); const ROUNDS = N.R(1, 30);
 const PACKS = require('../packs/index');
 // the built-in facts, or one of the host's own packs, or everything together
 const factsFor = (s) => {
@@ -76,7 +77,7 @@ module.exports = {
     if (s.phase === 'setup' || s.phase === 'over') {
       if (m.type === 'mode' && host && ['mix', 'fact', 'friends'].includes(m.value)) { s.mode = m.value; return; }
       if (m.type === 'pack' && host && (['all', 'builtin'].includes(m.id) || PACKS.mine('sike').some(p => p.id === m.id))) { s.pack = m.id; return; }
-      if (m.type === 'rounds' && host && [5, 8, 12].includes(Number(m.value))) { s.rounds = Number(m.value); return; }
+      if (m.type === 'rounds' && host) { s.rounds = N.fit(m.value, ROUNDS) || s.rounds; return; }
       if (m.type === 'begin' && host) { if (s.phase === 'over') { s.round = 0; s.pids.forEach(p => { s.scores[p] = 0; }); } newRound(s, ctx); return; }
       return;
     }
@@ -118,7 +119,7 @@ module.exports = {
       comps.push({ t: 'card', children: [
         { t: 'seg', label: 'Rounds', items: [{ v: 'mix', l: '🔀 Mix' }, { v: 'fact', l: '🧠 Facts' }, { v: 'friends', l: '😂 Friends' }].map(o => ({ label: o.l, selected: s.mode === o.v, act: { type: 'mode', value: o.v } })) },
         PACKS.mine('sike').length ? { t: 'seg', label: 'Facts from', items: [['all', 'All'], ['builtin', 'Built-in']].concat(PACKS.mine('sike').map(p => [p.id, `⭐ ${p.name}`])).map(([id, label]) => ({ label, selected: s.pack === id, act: { type: 'pack', id } })) } : null,
-        { t: 'seg', label: 'How many', items: [5, 8, 12].map(v => ({ label: String(v), selected: s.rounds === v, act: { type: 'rounds', value: v } })) },
+        N.num('How many rounds', s.rounds, ROUNDS, { type: 'rounds' }, { name: 'value', sub: 'Usually 8' }),
       ] });
       comps.push({ t: 'buttons', items: [{ label: s.phase === 'over' ? 'Play again' : 'Start', cls: 'primary', act: { type: 'begin' } }] });
       return { title: 'Sike!', components: comps };

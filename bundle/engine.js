@@ -5,7 +5,10 @@
 // Ids: 'tv' is the big screen. Every phone has a public player id (like "p3k9x2a1"). Phones prove who they
 // are with a secret key that only the shell ever sees; by the time an action reaches the engine it is trusted.
 
-const GAME_FILES = ['mafia', 'potato', 'spy', 'agenda', 'tycoon', 'chips', 'words', 'sips', 'letters', 'line', 'fib', 'ludo', 'heist', 'printer', 'settle', 'bluff', 'tw28', 'seep', 'cardtable', 'dicecup'];
+// The order in every row: the games with the most to them first, simpler classics later. A new game goes where it fits.
+const GAME_FILES = ['settle', 'tide', 'summit', 'choke', 'swing', 'printer', 'tycoon', 'pegs', 'mahjong', 'line', 'ludo', 'mafia', 'heist', 'spy', 'agenda', 'fire', 'fight', 'words', 'letters', 'fib', 'potato', 'bluff', 'tw28', 'seep', 'sips', 'chips', 'cardtable', 'dicecup'];
+// put away: they still work and are still tested, but no list shows them. Take one out of here to bring it back.
+const ARCHIVED = ['dicecup'];
 const COLORS = ['#ff5d5d', '#4fc3f7', '#ffd54f', '#81c784', '#ba68c8', '#ff9f43', '#f06292', '#4db6ac',
   '#9575cd', '#aed581', '#e57373', '#64b5f6', '#ffb74d', '#a1887f', '#90a4ae', '#dce775'];
 const PALETTES = [
@@ -20,13 +23,14 @@ const PROTEST_MS = 30000;            // how long others can protest a result som
 const MISSION = 'Made to get people around one table. If you own the real game, or real cards and dice, play with those. If you love one here, go and buy a copy.';
 // The lobby groups games by mood, in this order. A game names its group with `mood`; `also` lists it in others too.
 const inMood = (G, mood) => G.mood === mood || (G.also || []).includes(mood);
-const MOODS = [
-  ['bluff', '🕵️ Secrets & suspects'],
-  ['words', '🧠 Words & quick wits'],
-  ['board', '🎲 Board games'],
-  ['cards', '🃏 Card games'],
-  ['tools', '🧰 Bring your own cards & dice'],
-  ['drinks', '🍻 Drinks'],
+const MOODS = [                                          // [mood, the row's title, its filter button]
+  ['board', '🎲 Board games', '🎲 Board'],
+  ['bluff', '🕵️ Secrets & suspects', '🕵️ Secrets'],
+  ['action', '🕹️ Action', '🕹️ Action'],
+  ['words', '🧠 Words & quick wits', '🧠 Words'],
+  ['cards', '🃏 Card games', '🃏 Cards'],
+  ['drinks', '🍻 Drinks', '🍻 Drinks'],
+  ['tools', '🧰 Tools for your own games', '🧰 Tools'],     // not games: they help while you play with real cards and dice
 ];
 const AWAY_SHOW_MS = 15000;          // in a game, show an offline phone after this long
 const LOBBY_DROP_MS = 5 * 60000;     // in the lobby, players gone this long are dropped automatically
@@ -57,7 +61,7 @@ function createEngine(host) {
     gameId: null,     // selected game in lobby
     open: false,      // the picked game is open: its waiting room shows until enough players join
     game: null,       // running game module
-    started: null,    // { at, n }: when the running game began and with how many players
+    started: null,    // { at, n, p }: when the running game began, with how many players and who
     state: null,      // running game state
     msg: null,        // short lobby notice
     palette: 'cinema',
@@ -88,8 +92,9 @@ function createEngine(host) {
   // browse: for guests in the lobby, who can read about every game and its rules but not start one
   function gameLists(phone, browse) {
     const n = named().length;
-    const groups = MOODS.concat([[null, '✨ More games']]).map(([mood, title]) => ({
-      title, games: Object.values(GAMES).filter(G => mood ? inMood(G, mood) : !MOODS.some(m => inMood(G, m[0]))), mood,
+    const shown = Object.values(GAMES).filter(G => !ARCHIVED.includes(G.id));
+    const groups = MOODS.concat([[null, '✨ More games', '✨ More']]).map(([mood, title, short]) => ({
+      title, short, games: shown.filter(G => mood ? inMood(G, mood) : !MOODS.some(m => inMood(G, m[0]))), mood,
     })).filter(g => g.games.length);
     // hovering, tapping or pressing Enter opens a card (the screen does that by itself); this is all it needs to know
     const card = (G, why, drinks) => {                 // opened from the Drinks row, a game that also works without starts with them on
@@ -101,9 +106,10 @@ function createEngine(host) {
         button: browse ? undefined : playButton(G, phone, drinks),
       };
     };
-    const picks = host.plays && !browse ? RECO.suggest(Object.values(GAMES), host.plays(), n, Date.now()) : [];
+    const picks = host.plays && !browse ? RECO.suggest(shown, host.plays(), n, Date.now(), named().map(p => p.id)) : [];
     const mine = picks.length ? [{ t: 'shelf', title: '⭐ Picked for you', items: picks.map(p => card(GAMES[p.id], p.why)), clear: phone ? undefined : { type: 'clearPlays' } }] : [];
-    return mine.concat(groups.map(g => ({ t: 'shelf', title: g.title, items: g.games.map(G => card(G, undefined, (g.mood === 'drinks' && G.mood !== 'drinks') || undefined)) })));
+    const filter = { t: 'gamefilter', items: groups.map(g => ({ label: g.short, row: g.title })) };   // each screen filters for itself
+    return [filter].concat(mine, groups.map(g => ({ t: 'shelf', title: g.title, items: g.games.map(G => card(G, undefined, (g.mood === 'drinks' && G.mood !== 'drinks') || undefined)) })));
   }
   // a card's button: start now if the player count fits, otherwise open the game and wait for people there
   function playButton(g, phone, drinks) {
@@ -362,12 +368,13 @@ function createEngine(host) {
     if (who === 'tv') {
       const v = G.tv(room.state, ctx);
       if (HOUSE.inSetup(room.state)) v.components = VARIANTS.place(v.components || [], VARIANTS.panel(G.id, room.state, true));
-      v.components = [restoredNote(), awayPanel(), houseNote()].concat(held() ? [{ t: 'card', cls: 'claim', children: claimPanel('tv') }] : [], v.components || [], [
+      const fast = G.step && room.state.phase === 'play', notes = [restoredNote(), awayPanel(), houseNote()];   // nothing may push an action game's picture around
+      v.components = (fast ? [] : notes).concat(held() ? [{ t: 'card', cls: 'claim', children: claimPanel('tv') }] : [], v.components || [], [
         { t: 'buttons', small: true, items: [
           claimButton(),
           room.game.id === 'sips' && room.state.phase !== 'setup' ? { label: '🎡 Keep it in the background & pick another game', cls: 'ghost', act: { type: 'bgSips' } } : null,
           { label: 'End game → lobby', cls: 'ghost', act: { type: 'endGame' }, confirm: 'End this game for everyone?' }].filter(Boolean) },
-      ]);
+      ], fast ? notes : []);
       return v;
     }
     if (!ctx.player(who) || !ctx.player(who).named) return lobbyPhone(who);
@@ -392,13 +399,16 @@ function createEngine(host) {
 
   // Dice throws and cards, acted out by the screens (public/anim.js). The TV shows everything but the face of a
   // secret card. Every player's phone shows the dice too, at the
-  // same moment; for an open card the others only wait, so they don't give it away.
+  // same moment; for an open card the others only wait, so they don't give it away. A `quiet` step is only for its player.
   function animFor(fx, who) {
     const id = `${room.started ? room.started.at : 0}-${fx.n}`, me = ctx.player(fx.who), tag = me ? { name: me.name, color: me.color } : {};
     let steps;
-    if (who === 'tv') steps = fx.steps.map(s => (s.k === 'pass' ? Object.assign({ k: 'pass', n: s.n }, tag) : s.k === 'dice' ? Object.assign({ k: 'dice', v: s.v }, tag) : s.k === 'deal' ? { k: 'deal', n: s.hand * room.state.pids.length, people: room.state.pids.length } : Object.assign({ k: 'card', face: s.open ? s.face : undefined }, tag)));
-    else if (who === fx.who) steps = fx.steps;
-    else steps = fx.steps.map(s => (s.k === 'deal' ? (room.state.pids.includes(who) ? s : null) : s.k === 'dice' && room.state.pids.includes(who) ? Object.assign({ k: 'dice', v: s.v }, tag) : s.k === 'dice' || s.open ? { k: 'wait', for: s.k } : null)).filter(Boolean);
+    // goods handed out: a phone is told only about its own cards, the TV shows whose they are
+    const goods = (s) => (who === 'tv' ? { k: 'goods', cards: s.tv } : s.got[who] ? { k: 'goods', cards: s.got[who] } : null), rest = fx.steps.filter(s => s.k !== 'goods' && !(s.quiet && who !== fx.who)), end = fx.steps.filter(s => s.k === 'goods').map(goods).filter(Boolean);
+    if (who === 'tv') steps = rest.map(s => (s.k === 'pass' ? Object.assign({ k: 'pass', n: s.n }, tag) : s.k === 'dice' ? Object.assign({ k: 'dice', v: s.v }, tag) : s.k === 'deal' ? { k: 'deal', n: s.hand * room.state.pids.length, people: room.state.pids.length } : Object.assign({ k: 'card', face: s.open ? s.face : undefined }, tag)));
+    else if (who === fx.who) steps = rest;
+    else steps = rest.map(s => (s.k === 'deal' ? (room.state.pids.includes(who) ? s : null) : s.k === 'dice' && room.state.pids.includes(who) ? Object.assign({ k: 'dice', v: s.v }, tag) : s.k === 'dice' || s.open ? { k: 'wait', for: s.k } : null)).filter(Boolean);
+    steps = steps.concat(end);
     return steps.length ? { id, at: fx.at, steps } : null;
   }
 
@@ -418,7 +428,7 @@ function createEngine(host) {
     v.palette = room.palette;
     v.session = room.session;
     const shown = bgBusy() ? GAMES.sips : room.game || (room.open && GAMES[room.gameId]) || null;
-    if (shown && (who === 'tv' || (ctx.player(who) && ctx.player(who).named))) v.rules = { id: shown.id, name: shown.name, house: room.game && room.game.id === shown.id ? VARIANTS.changed(shown.id, room.state) : [] };   // which rulebook the “How to play” button opens
+    if (shown && (who === 'tv' || (ctx.player(who) && ctx.player(who).named))) v.rules = { id: shown.id, name: shown.name, house: room.game && room.game.id === shown.id ? VARIANTS.changed(shown.id, room.state) : [], edition: room.game && room.game.id === shown.id && room.state ? room.state.edition : undefined };   // which rulebook the “How to play” button opens
     return v;
   }
 
@@ -555,7 +565,7 @@ function createEngine(host) {
   // note what was played, on this device only (see reco.js)
   function remember() {
     const st = room.started; room.started = null;
-    if (room.game && st && host.played) host.played({ g: room.game.id, n: st.n, at: Date.now(), ms: Date.now() - st.at, done: room.state.phase === 'over' });
+    if (room.game && st && host.played) host.played({ g: room.game.id, n: st.n, p: st.p, at: Date.now(), ms: Date.now() - st.at, done: room.state.phase === 'over' });
   }
 
   function startGame() {
@@ -564,7 +574,7 @@ function createEngine(host) {
     const pids = named().map(p => p.id);
     if (pids.length < G.min) return `${G.name} needs at least ${G.min} players. Waiting for ${G.min - pids.length} more.`;
     if (pids.length > G.max) return `${G.name} takes at most ${G.max} players`;
-    room.game = G; room.open = false; room.started = { at: Date.now(), n: pids.length };
+    room.game = G; room.open = false; room.started = { at: Date.now(), n: pids.length, p: pids.slice() };
     room.house = false; room.claim = null;
     if (host.refreshPacks) host.refreshPacks();         // ask for newer questions and words; never waits for them
     if (G.id === 'sips' && room.bg) {                  // it was in the background: bring it back to the front
@@ -641,7 +651,7 @@ function createEngine(host) {
     const G = r.game ? GAMES[r.game] : null, fits = G && r.state && (!G.okState || G.okState(r.state));
     room.game = fits ? G : null; room.state = fits ? r.state : null;
     room.house = !!(fits && r.house); room.claim = null;
-    room.started = fits && r.started && Number.isFinite(r.started.at) && Number.isFinite(r.started.n) ? { at: r.started.at, n: r.started.n } : null;
+    room.started = fits && r.started && Number.isFinite(r.started.at) && Number.isFinite(r.started.n) ? { at: r.started.at, n: r.started.n, p: Array.isArray(r.started.p) ? r.started.p.filter(okId).slice(0, 40) : [] } : null;
     if (room.started && r.claim && r.claim.before && Array.isArray(r.claim.protests) && r.claim.game === r.started.at && (!G.okState || G.okState(r.claim.before))) { shiftTimes(r.claim, Math.max(0, Date.now() - savedAt)); r.claim.game = room.started.at; room.claim = r.claim; }
     if (r.bg && r.bg.state && GAMES.sips.okState(r.bg.state)) { shiftTimes(r.bg, Math.max(0, Date.now() - savedAt)); room.bg = r.bg; }
     if (/^[A-Z]{4}$/.test(String(r.session))) { room.session = r.session; host.sessionChanged(room.session); }
@@ -650,7 +660,15 @@ function createEngine(host) {
     host.log(`Restored session ${room.session} from the TV's backup${room.game ? ' (' + room.game.name + ' in progress)' : ''}.`);
   }
 
+  // ---------- action games: the TV window moves them along for every frame ----------
+  const live = () => (room.game && room.game.step && room.state.phase === 'play' && !held() && !bgBusy() ? room.state : null);
+  function step(dt, inputs) {
+    if (!live()) return [];
+    try { return room.game.step(room.state, ctx, inputs, dt); } catch (e) { host.log('Game error: ' + (e && e.stack || e)); return []; }
+  }
+
   return {
+    live, step,
     packs: PACKS,
     games: GAMES,
     session: () => room.session,
@@ -660,4 +678,4 @@ function createEngine(host) {
   };
 }
 
-module.exports = { createEngine, apiLevel: 2, MOODS, inMood, GAME_FILES };
+module.exports = { createEngine, apiLevel: 2, MOODS, inMood, GAME_FILES, ARCHIVED };

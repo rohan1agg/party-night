@@ -1,0 +1,67 @@
+# Words that Webster's Second (1934) leaves out: irregular forms, modern words, food, British spellings.
+# Lines starting with + are adjectives: -er and -est are added. Then run: node scripts/build-dictionary.js
+had has did does done was were been being gone went said told knew known took taken gave given came saw seen ate eaten drank drunk sang sung swam swum
+wrote written broke broken spoke spoken stole stolen wore worn tore torn bore born threw thrown grew grown flew flown drew drawn blew blown froze frozen
+chose chosen rode ridden drove driven rose risen fell fallen hid hidden bit bitten shook shaken sat stood lost left kept slept swept wept crept felt dealt
+meant built sent spent lent bent bought brought caught taught thought fought sought held heard led fed bled bred fled met shot won spun hung stuck struck
+swung dug began begun rang rung sank sunk shrank shrunk lay laid paid lain lit slid shone sold clung flung slung stung strung wrung sprang sprung forgot
+forgotten forgave forgiven became overcame undid undone rewrote rewritten withdrew withheld upheld beheld mislaid repaid unpaid prepaid understood
+mistook mistaken awoke awoken woke woken swore sworn wove woven trod trodden slain slew strode smote smitten bade bidden forbade forbidden sped knelt leapt
+dreamt learnt burnt spelt spilt spoilt smelt dwelt lept shod sawn sewn sown mown shown hewn proven
+women men children mice geese teeth feet lice dice knives wives lives leaves wolves shelves halves loaves thieves calves elves selves scarves hooves wharves
+themselves ourselves yourselves cacti fungi nuclei radii alumni bacteria media data criteria indices matrices vertices oxen heroes echoes potatoes tomatoes
+better best worse worst less least more most further farther furthest farthest elder eldest
+email emails internet website websites online offline laptop laptops tablet blog blogs blogger blogging app apps emoji emojis selfie selfies wifi modem
+pixel pixels byte bytes gigabyte megabyte kilobyte software hardware firmware freeware database databases download downloads upload uploads online login logout
+username password hashtag meme memes podcast podcasts vlog vlogs wiki wikis webcam webpage browser router server laptop desktop keyboard joystick
+arcade console gamer gamers gaming esports avatar cyborg android robot robots robotic drone drones laser lasers radar sonar scuba nylon teflon velcro vinyl
+plastic plastics polyester spandex lycra denim jeans hoodie hoodies sneaker sneakers bikini bikinis leggings tuxedo onesie flipflop cardigan
+television televisions video videos videotape stereo stereos cassette walkman camcorder photocopy fax faxes faxed faxing
+okay mom moms mommy mum mums mummy dad dads granny babysit babysat babysitter teen teens teenager teenagers teenage toddler sibling siblings
+dude dudes bro bros nerd nerds nerdy geek geeks geeky hippie hippies yuppie hipster hipsters weirdo weirdos wimp wimpy jerk jerks loner newbie rookie
+vibe vibes hype hyped cringe legit combo combos promo promos demo demos memo memos info intro intros outro retro disco discos techno reggae hiphop rap
+rapper rappers karaoke gig gigs rave raves bop funk funky punk punks zen yoga yogi ninja ninjas karate judo aikido samurai manga anime origami haiku
+sushi sashimi tofu ramen miso wasabi teriyaki tempura taco tacos burrito burritos nacho nachos salsa guacamole quesadilla tortilla tortillas fajita
+pasta spaghetti lasagna lasagne ravioli penne linguine gnocchi pesto pizza pizzas pizzeria panini calzone mozzarella parmesan ricotta espresso latte lattes
+cappuccino mocha macchiato barista baristas bagel bagels donut donuts brownie brownies cupcake cupcakes burger burgers cheeseburger hotdog hotdogs ketchup
+mayo deli delis barbecue bbq granola muesli yogurt yoghurt smoothie smoothies milkshake zucchini broccoli avocado avocados kiwi kiwis papaya mango mangoes
+vegan vegans veggie veggies vegetarian quinoa kale tuna hummus falafel kebab kebabs pita baguette croissant croissants
+naan roti rotis chapati paratha paneer samosa samosas biryani lassi masala tikka tandoori chutney curry curries dal daal dosa dosas idli chai ghee sari
+saris guru gurus bollywood cricket rupee rupees rickshaw
+aids virus viruses viral antiviral vaccine vaccines vaccinate vaccinated antibiotic antibiotics hormone hormones steroid steroids gene genes genome genetic
+neuron neurons protein proteins enzyme enzymes vitamin vitamins insulin allergy allergic allergies autism autistic dyslexia dementia therapist
+moped mopeds scooter scooters motorbike minivan minibus taxi taxis jeep jeeps hatchback airbag airbags carpool freeway freeways motorway airport airports
+airline airlines airliner jet jets jetlag helicopter helicopters astronaut astronauts cosmonaut spaceship spaceships spacecraft spacesuit satellite rocket
+rockets quasar quark quarks neutron nuclear nuke nukes missile missiles
+panda pandas koala koalas dino dinos raptor raptors velociraptor poodle labrador husky huskies orca orcas gecko geckos
+supermarket supermarkets shopaholic workaholic checkout takeout takeaway laundromat condo condos motel motels casino casinos sitcom sitcoms soundtrack
+stuntman paparazzi celeb celebs popstar remix remixes sequel sequels prequel spoiler spoilers comic comics cartoon cartoons
+snowboard snowboards skateboard skateboards surfboard rollerblade bungee parasail paintball frisbee trampoline aerobics jogger joggers jogging workout
+workouts backpack backpacks backpacker barcode barcodes flashback flashbacks deadline deadlines feedback layout layouts update updates updated updating
+upgrade upgrades upgraded reboot rebooted backup backups startup startups keyword keywords timeline teamwork brainstorm lifestyle mindset
+recycle recycled recycles recycling ozone smog ecosystem biodiversity
+gay gays lesbian lesbians sexy sexist sexism racist racists racism feminist feminism
+colour colours coloured colouring favour favours favourite honour honours humour labour neighbour neighbours rumour rumours flavour flavours harbour armour
+centre centres theatre theatres metre metres litre litres fibre grey greys tyre tyres pyjamas programme programmes cheque cheques jewellery aeroplane
+organise organised realise realised apologise analyse analysed catalogue dialogue defence offence licence practise travelled traveller travelling cancelled
+modelling labelled mould moult plough sceptic storey storeys axe kerb
+catalog catalogs dialog program programs programmed programmer programmers programming anymore someday nope yep yeah yay yum yummy yuck yucky oops ouch
+wow wowed hey hello hellos hiya bye goodbye goodbyes thanks huh hmm shh duh aha ooh aah ugh umm nah gonna wanna gotta
+its isle ids ads ad ads bot bots vet vets rep reps temp temps lab labs gym gyms exam exams limo limos rhino rhinos hippo hippos croc crocs fridge fridges
+phone phones phoned phoning bike bikes biked biking biker bikers bus buses bused plane planes zoo zoos zoom zoomed zooming zap zaps zapped zip zips zipped zipper
+quiz quizzes quizzed quizzing jazz jazzy whiz fizz fizzy buzz buzzed buzzer glitz glitzy glitch glitches glitchy
+scan scans scanned scanner scanning print printer printers printout reset resets preset presets setup setups popup popups
+sixties seventies eighties nineties boogie boogied chillax staycation brunch brunches bromance
++big small tall nice hot cold old new fast slow easy happy large wide rich poor safe cheap clean dark light strong weak young thin fat wet dry funny pretty
++long short late early high low deep near close far great fine cute silly crazy lazy busy dirty heavy ugly angry hungry thirsty sleepy noisy tiny shiny lucky
++soft hard loud quiet bright dull sharp blunt sweet sour bitter fresh stale smart dumb wise bold brave calm cool warm mild wild tame kind mean rude proud
++thick lean slim fit flat full steep narrow broad tight loose rough smooth firm stiff strict simple gentle humble noble pale dim grim red black white green
++blue brown grey gray pink spicy salty juicy tasty yummy creamy crispy greasy messy tidy fancy fluffy furry hairy curly bumpy lumpy rusty dusty muddy sandy
++windy sunny rainy cloudy foggy stormy icy chilly sunny scary spooky creepy bossy grumpy jolly merry moody nasty needy nosy picky silky sleek sly shy sad
++mad glad bad raw rare ripe pure plain real true vague tense dense scarce sore sick healthy wealthy worthy likely lively lonely lovely friendly deadly
++quick swift brisk keen eager cruel harsh faint fierce fair foul tough tender slender clever stupid shallow hollow mellow yellow odd able ample idle
++risky rocky shaky skinny sloppy slimy smelly sticky stinky sweaty tricky trendy wacky weird witty cosy cozy comfy bouncy breezy bulky chewy chubby clumsy
++corny dizzy drowsy flashy flimsy frosty fussy goofy handy hasty husky itchy jumpy kinky leafy mighty misty naughty perky puffy pushy roomy
+box boxes boxed boxer boxers boxing boxy cookie cookies hang hangs hanged hanging hangout hangover fewer fewest customize customise plugin plugins widget
+widgets toolbar automate automated automation multi java ethernet bandwidth worthwhile anytime homepage checkpoint benchmark hyperlink undo redo
+sandbox jukebox mailbox lunchbox matchbox toolbox inbox outbox checkbox

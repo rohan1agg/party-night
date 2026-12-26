@@ -29,33 +29,45 @@ If your network blocks devices from reaching each other (hotel or guest Wi-Fi), 
 
 ## Games
 
-Every game has a short rulebook: **How to play** on its card (everyone in the lobby can browse the cards on their phone), **Rules** at the top of the TV during a game, and a button at the bottom of each phone. **Picked for you** suggests games from what you've played before. That history stays in the TV's browser, is never sent anywhere, and has a Clear history link.
+Every game has a short rulebook: **How to play** on its card (everyone in the lobby can browse the cards on their phone), **Rules** at the top of the TV during a game, and a button at the bottom of each phone. **Picked for you** suggests games for the host and the people in the room together: it looks at what was played on this device, and at what each player here joined in, with everyone counting the same. That history (games, times and the phones' anonymous ids, no names) stays in the TV's browser, is never sent anywhere, and has a Clear history link.
 
 | Game | Players | What happens |
 |---|---|---|
-| **Mafia** | 5–16 | Secret roles: Mafia, Doctor, Detective, Villagers. Night actions happen on phones and the TV narrates. Day votes are open. |
-| **Hot Potato** | 3–16 | Whoever holds the bomb answers a quick question to throw it on. The fuse is secret. 3 lives each. |
+| **Mafia** | 5–16 | Secret roles: Mafia, Doctor, Detective, Villagers. Night actions happen on phones and the TV narrates. Day votes are open. Extension: Strange Folk (the Fool, the Hunter and the Lookout). |
+| **The Inside Job** | 5–10 | Like Avalon. A crew pulls five jobs with Moles inside it: pick teams, vote, play Clean or Sabotage in secret. The Insider knows the Moles, who get one last guess at who that is. |
 | **Spy Hunt** | 3–12 | Like Spyfall. Everyone knows the location except the spy. Ask each other questions, accuse someone (everyone must agree), or the spy guesses the place. |
 | **Secret Agenda** | 3–16 | Everyone gets a sneaky social mission ("get someone to say banana"). Tap Done when you pull it off, or accuse others and guess their mission. Runs in the background while you hang out. |
-| **Tycoon Town** | 2–6 | Like Monopoly. A property-trading board game: buy streets, collect rent, build houses, mortgage, trade on phones, draw Surprise cards, go to Lockup. Use "Finish now" to end early; the highest net worth wins. |
-| **The Inside Job** | 5–10 | Like Avalon. A crew pulls five jobs with Moles inside it: pick teams, vote, play Clean or Sabotage in secret. The Insider knows the Moles, who get one last guess at who that is. |
-| **Money Printer** | 3–6 | Like QE. Bid any amount you like for companies, mostly in secret. Collect sets for points, but whoever printed the most money goes bust. |
-| **Settle Down** | 2–6 | Like Catan. Gather goods from a map of tiles, trade on phones, and build trails, cabins and towns. First to 8, 10 or 12 points wins. |
-| **Chip Bank** | 2–14 | **Bring real cards, no chips needed.** Phones are everyone's chip stacks and the TV shows the table. Modes: **Poker** (blinds, side pots), **Teen Patti** (boot, blind/seen, show), **Blackjack** (dealer or house bank) and **Roulette** (bet on a layout, house pays). Undo, rebuys and real chip sounds. |
 | **Word Spies** | 2–16 | Like Codenames. Two teams, 25 words on the TV. Only the two clue-givers use phones: one-word clues, then the team's picks. Avoid the trap word. |
+| **Letter Hunt** | 1–16 | Like Boggle. Swipe across a letter grid to find words against the clock. Words found by two people don't score. Words are checked offline against a word list, and everyone gets 3 votes to rule words out. House rule: sneak in up to 3 fakes for others to spot. |
 | **Sip Roulette** | 3–20 | A wheel picks a player and a fate (sip, give sips, make a rule, a question…). Report rule-breakers for a group vote. Water counts. |
-| **Letter Hunt** | 1–16 | Like Boggle. Swipe across a letter grid to find words against the clock. Words found by two people don't score; the group challenges made-up words. |
-| **Lineup** | 2–12 | Like Sequence. Teams play cards from their phones to claim spaces on a card board. Get five in a row. Jacks are wild or remove chips. |
-| **Ludo** | 2–4 | The classic race. Roll on your phone; a 6 brings a token out and rolls again. Land on a rival to send them back to base; star squares are safe. Options: 2 or 4 tokens, leave base on a 6 (or a 1 or 6), stop at the first winner or play for all places. |
-| **Bluff** | 3–10 | Play cards face down and say what they are. Call a bluff, or get caught. |
-| **28** | 4 | Trick-taking for two pairs: bid, hide the trump, make your points. |
-| **Seep** | 4 | Capture cards by adding up, build houses, sweep the floor. The phone shows every legal move. |
-| **Card Table** | 2–10 | A free table with no rules: decks, deal, face up or down, secret or open hands, turns and scores. |
-| **Dice Cup** | 2–14 | 1 to 6 dice that go around the table, real or on the TV. |
+| **Hot Potato** | 3–16 | Whoever holds the bomb answers a quick question to throw it on. It explodes when the timer runs out. 3 lives each. |
 | **Sike!** | 3–16 | Like Psych! Write fake answers to strange-but-true facts and vote for the truth, or answer prompts about each other and vote for the best. |
+| **Street King** | 2–6 | Like Monopoly. A property-trading board game: buy streets, collect rent, build houses, mortgage, trade on phones, draw Surprise cards, go to Lockup. Use "Finish now" to end early; the highest net worth wins. Extension: Front Page (a headline every round). |
+| **Ludo** | 2–4 | The classic race. Roll on your phone; a 6 brings a token out and rolls again. Land on a rival to send them back to base; star squares are safe. Options: 2 or 4 tokens, leave base on a 6 (or a 1 or 6), stop at the first winner or play for all places. Extension: Wild Board (rockets, shields, bananas). |
+| **Settle Down** | 2–8 | Like Catan. Gather goods from a map of tiles, trade on phones, and build trails, cabins and towns. First to 8, 10 or 12 points wins. Extensions: Islands (boats, treasure, new shores) and The Seasons (weather and winter feasts). |
+| **Pegs and Jokers** | 2–8 | The traditional race moved by cards. Aces and face cards bring a peg out, a 7 splits, an 8 goes backwards, a joker lands on somebody's head. Real cards or on screen; partners with 4, 6 or 8. |
+| **Mahjong** | 1–4 | The classic tile game, on screen. Draw, throw away, take what others throw, and be first to four sets and a pair. Tiles are on your phone, which also shows what you can do and how close you are. The computer takes the empty seats. Simple Hong Kong-style scoring. |
+| **Lineup** | 2–12 | Like Sequence. Teams play cards from their phones to claim spaces on a card board. Get five in a row. Jacks are wild or remove chips. |
+| **Low Tide** | 2–5 | Our own strategy game for a long evening. The sea has drained away: send haulers and giant crabs across a hex map, give one order a turn, and win showdowns with secret bids before the water comes back. |
+| **Global Order** | 2–6 | Our own game of world powers. Everyone plans three moves in secret, then they’re shown together. Send aid, build, visit or block, and have the most influence where each summit is held. |
+| **Narrow Straits** | 3–5 | Our own hour-long strategy game about trade wars and espionage. Every country needs four goods and makes only two or three. Make deals out loud, then secretly keep or break them, control the world's narrow straits, and work out who's behind the sabotage. |
+| **Rajneeti** | 2–6 | Like SHASN. Our own light political strategy game. Everyone answers a silly issue in secret; answers bring money, crowds or goodwill, which win voters on a map of nine districts. Deals and favours allowed. |
+| **Central Banks** | 3–6 | Like QE. Bid any amount you like for companies, mostly in secret. Collect sets for points, but whoever printed the most money goes bust. |
+| **Battle Legend** | 1–8 | A one-against-one fighting game like Tekken: six fighters of our own, combos, side-steps, throws and juggles, with phones as controllers. Against the computer or a friend; with more people the winner stays on. Runs on the laptop. |
+| **Fire in the Hole** | 1–8 | A jetpack squad shooter, like Counter-Strike meets Mini Militia: two teams, a shop and a bomb to plant or defuse, or everyone for themselves. Phones are twin-stick controllers, the laptop runs it at full speed, and computer players fill the teams. Eight places: five seen from the side, and three seen from above, where you walk. One first-aid case turns up in a new spot each time. Best over HDMI. |
+| **Bluff** | 3–10 | On screen, with your cards on your phone. Play cards face down and say what they are. Call a bluff, or get caught. |
+| **28** | 4 | On screen. Trick-taking for two pairs: bid, hide the trump, make your points. |
+| **Seep** | 4 | On screen. Capture cards by adding up, build houses, sweep the floor. The phone shows every legal move. |
+
+And two tools for when you play with your own cards and dice:
+
+| Tool | Players | What it does |
+|---|---|---|
+| **Chip Bank** | 2–14 | **Bring real cards, no chips needed.** Phones are everyone's chip stacks and the TV shows the table. Modes: **Poker** (blinds, side pots), **Teen Patti** (boot, blind/seen, show), **Blackjack** (dealer or house bank) and **Roulette** (bet on a layout, house pays). Undo, rebuys and real chip sounds. |
+| **Card Table** | 2–10 | A free table with no rules: decks, deal, face up or down, secret or open hands, turns and scores. |
 
 Party Night's games are original and not affiliated with or endorsed by the makers of Monopoly, Sequence,
-Psych!, Spyfall, Codenames, Boggle, Avalon, QE or Catan; those names are trademarks of their owners and are mentioned only to describe the style of game.
+Psych!, Spyfall, Codenames, Boggle, Avalon, QE, Catan, World Order, SHASN, Scythe, Counter-Strike, Mini Militia or Tekken; those names are trademarks of their owners and are mentioned only to describe the style of game.
 
 ## Testing on one computer
 
@@ -78,9 +90,15 @@ The code is split in two, so games can be updated without reinstalling anything:
 | `bundle/` | **The games bundle**, pure front-end code. `engine.js` (lobby, rooms, views, actions) and `games/*.js` **run inside the TV window**; `public/` has the pages (`app.js` draws everything, `style.css`, sounds). | Often |
 | `desktop/`, `mobile/` | Thin apps that run the shell: click **Host a party** on a Mac/PC, or open the app on a phone. | Rarely |
 
-- **The TV window runs the games.** Phones send taps to the shell (`POST /api`); the shell checks who
-  they are and passes them to the TV window, whose engine applies them and sends each phone its next
-  screen back through the shell (`POST /host`), which pushes it with Server-Sent Events.
+- **The TV window runs the games**, on the host's computer. Each phone keeps one line open to the shell
+  (WebSocket, `shell/ws.js`). The shell checks who they are and passes their taps to the TV window, whose engine
+  applies them and sends each phone its next screen.
+- **Phones also get a direct line to the TV window** (WebRTC, `bundle/public/link.js`). The shell introduces the
+  two (`shell/meet.js`); no internet server is involved. Taps and screens go down both lines and the first to
+  arrive counts, so if one is stuck or can't be made, the other carries on.
+- **Action games** (`step` in the game's module) are moved along and drawn by the TV window for every frame (`arena.js`).
+  Phones stream their sticks (`pad.js`) down a second, unordered channel that never resends, so a lost message can't hold up the next.
+- Hosts and games from before this still work together: the pages fall back to `POST /api`, `POST /host` and event streams.
 - The shell serves the engine and games to the TV as one script (`/engine.js`), packed on the fly.
 - Each game is a module with `create`, `action`, `tick`, `tv` and `phone`. Views are lists of simple components (buttons, lists, timers, a table…), so games never touch HTML.
 - The game lives in the TV window and is saved in its browser storage every second. If the window

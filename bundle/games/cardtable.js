@@ -1,15 +1,16 @@
 // Card Table: a deck, a table and turns, with no rules of its own. Play any card game you know.
 // With real cards the app only keeps the turns and the score.
+const N = require('../num');
 const C = require('./cardkit');
-const DEAL = [0, 3, 5, 7, 10, 13, 'all'];
+const ALL = 27, DEAL = N.R(0, ALL, { words: { [ALL]: 'Everything' }, stops: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 26, ALL] }), DECKS = N.R(1, 3);
 const cur = (s) => s.pids[s.turn % s.pids.length];
 const can = (s, pid) => s.turns === 'free' || cur(s) === pid;
 const opts = (s) => [C.setting(s)].concat(s.real ? [] : [
-  C.seg(s, 'decks', 'Decks', [[1, '1'], [2, '2'], [3, '3']]), C.seg(s, 'jokers', 'Jokers', [[false, 'None'], [true, '2 per deck']]),
-]).concat([C.seg(s, 'deal', 'Deal each player', DEAL.map(v => [v, v === 'all' ? 'Everything' : String(v)]))]).concat(s.real ? [] : [
+  N.num('Decks', s.decks, DECKS, { type: 'set', key: 'decks' }), C.seg(s, 'jokers', 'Jokers', [[false, 'None'], [true, '2 per deck']]),
+]).concat([N.num('Cards for each player', s.deal === 'all' ? ALL : s.deal, DEAL, { type: 'set', key: 'deal' })]).concat(s.real ? [] : [
   C.seg(s, 'up', 'Cards on the table', [[true, 'Face up'], [false, 'Face down']]), C.seg(s, 'open', 'Hands', [[false, 'Secret', 'only on your own phone'], [true, 'Visible', 'everyone sees them on the TV']]),
 ]).concat([C.seg(s, 'turns', 'Turns', [['order', 'One at a time'], ['free', 'Anyone, any time']])]);
-const VALID = { decks: [1, 2, 3], jokers: [true, false], deal: DEAL, up: [true, false], open: [true, false], turns: ['order', 'free'] };
+const VALID = { jokers: [true, false], up: [true, false], open: [true, false], turns: ['order', 'free'] };
 
 function begin(s, ctx) {
   s.hands = {}; s.table = []; s.won = {}; s.sel = {}; s.deck = []; s.turn = (s.dealer + 1) % s.pids.length; s.phase = 'play';
@@ -44,6 +45,8 @@ module.exports = {
     const host = ctx.isHost(pid);
     if (s.phase === 'setup') {
       if (!host || C.set(s, m)) return;
+      if (m.type === 'set' && m.key === 'decks') s.decks = N.fit(m.v, DECKS) || s.decks;
+      if (m.type === 'set' && m.key === 'deal') { const v = m.v === 'all' ? ALL : N.fit(m.v, DEAL); if (v !== null) s.deal = v === ALL ? 'all' : v; }
       if (m.type === 'set' && Object.prototype.hasOwnProperty.call(VALID, m.key) && VALID[m.key].includes(m.v)) s[m.key] = m.v;
       if (m.type === 'begin') begin(s, ctx);
       return;
@@ -68,7 +71,7 @@ module.exports = {
       s.table.push({ p: pid, cards, up: !!m.up }); C.sfx(s, 'fold'); C.log(s, `${ctx.name(pid)} played ${m.up ? cards.map(C.label).join(' ') : `${cards.length} face down`}`); return;
     }
     if (m.type === 'draw') { if (!s.deck.length) return 'The deck is empty'; hand.push(s.deck.pop()); s.sel[pid] = []; C.fx(s, ctx, pid, { k: 'card', hand: 1 }); C.log(s, `${ctx.name(pid)} drew a card`); return; }
-    if (m.type === 'takelast') { const g = s.table.pop(); if (!g) return; hand.push(...g.cards); s.sel[pid] = []; C.sfx(s, 'fold'); C.log(s, `${ctx.name(pid)} picked up ${g.up ? g.cards.map(C.label).join(' ') : `${g.cards.length} face down`}`); return; }
+    if (m.type === 'takelast') { const g = s.table.pop(); if (!g) return; hand.push(...g.cards); s.sel[pid] = []; C.fx(s, ctx, pid, { k: 'card', hand: g.cards.length, quiet: true }); C.sfx(s, 'fold'); C.log(s, `${ctx.name(pid)} picked up ${g.up ? g.cards.map(C.label).join(' ') : `${g.cards.length} face down`}`); return; }
     if (m.type === 'win') { const n = s.table.reduce((a, g) => a + g.cards.length, 0); if (!n) return; s.table = []; s.won[pid] += n; C.sfx(s, 'fold'); C.log(s, `${ctx.name(pid)} won ${n} cards`); }
   },
 

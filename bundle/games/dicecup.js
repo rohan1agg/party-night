@@ -1,9 +1,10 @@
 // Dice Cup: just the dice, for any game you already know. Pick how many, and the dice go around the table.
+const N = require('../num'); const DICE = N.R(1, 6);
 const D = require('./dicekit');
 const cur = (s) => s.pids[s.turn % s.pids.length];
 const sum = (v) => v.reduce((a, b) => a + b, 0);
 const setup = (s) => [D.setting(s),
-  { t: 'seg', label: 'How many dice', items: [1, 2, 3, 4, 5, 6].map(v => ({ label: String(v), selected: s.n === v, act: { type: 'set', key: 'n', v } })) },
+  N.num('How many dice', s.n, DICE, { type: 'set', key: 'n' }),
   { t: 'seg', label: 'Turn order', items: [['join', 'As you joined'], ['mix', 'Shuffled']].map(([v, label]) => ({ label, selected: s.order === v, act: { type: 'set', key: 'order', v } })) }];
 function pass(s, ctx) {
   s.turn = (s.turn + 1) % s.pids.length; s.now = null; D.clear(s);
@@ -22,7 +23,7 @@ module.exports = {
     if (s.phase === 'setup') {
       if (!host) return;
       if (D.set(s, m)) return;
-      if (m.type === 'set' && m.key === 'n' && [1, 2, 3, 4, 5, 6].includes(m.v)) s.n = m.v;
+      if (m.type === 'set' && m.key === 'n') s.n = N.fit(m.v, DICE) || s.n;
       if (m.type === 'set' && m.key === 'order' && ['join', 'mix'].includes(m.v)) s.order = m.v;
       if (m.type === 'begin') { if (s.order === 'mix') s.pids = ctx.shuffle(s.pids); s.phase = 'play'; s.turn = 0; s.now = null; D.clear(s); }
       return;

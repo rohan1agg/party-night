@@ -12,10 +12,10 @@ ok('the first option of every rule is the usual one, and the rulebooks list them
   for (const id of Object.keys(book)) if (!V.has(id)) assert(!book[id].house, id);
 });
 
-// ---- Tycoon Town
+// ---- Street King
 const town = (rules, more) => { const s = mk('tycoon', 3, rules, more); act('tycoon', s, 'tv', { type: 'begin' }); return s; };
 const roll = (s, a, b) => { dice = [a, b]; return act('tycoon', s, s.order[s.turn], { type: 'roll' }); };
-ok('Tycoon Town: the City Park pot, START, lockup rent, the first lap and building', () => {
+ok('Street King: the City Park pot, START, lockup rent, the first lap and building', () => {
   for (const pot of [false, true]) {
     let s = town(pot ? { park: 'pot' } : {}); s.pl.p0.pos = 7; roll(s, 1, 2); assert.equal(s.pl.p0.cash, 1400); assert.equal(s.pot || 0, pot ? 100 : 0);
     s.stage = 'roll'; s.pl.p0.pos = 11; roll(s, 1, 2); assert.equal(s.pl.p0.cash, pot ? 1500 : 1400); assert(!s.pot);
@@ -25,7 +25,7 @@ ok('Tycoon Town: the City Park pot, START, lockup rent, the first lap and buildi
   for (const [v, a, b] of [['now', 'buy', 'buy'], ['lap', 'end', 'buy']]) { const s = town({ lap: v }); roll(s, 1, 4); assert.equal(s.stage, a); s.stage = 'roll'; s.pl.p0.pos = 26; roll(s, 1, 2); assert.equal(s.stage, b); }
   for (const v of ['even', 'any']) { const s = town({ even: v }); s.owner[1] = s.owner[2] = 'p0'; assert(!act('tycoon', s, 'p0', { type: 'build', i: 1 })); assert.equal(!act('tycoon', s, 'p0', { type: 'build', i: 1 }), v === 'any'); assert.equal(s.houses[1], v === 'any' ? 2 : 1); if (v === 'any') { act('tycoon', s, 'p0', { type: 'build', i: 2 }); assert(!act('tycoon', s, 'p0', { type: 'sell', i: 2 })); } }
 });
-ok('Tycoon Town: a street nobody buys is auctioned to everyone', () => {
+ok('Street King: a street nobody buys is auctioned to everyone', () => {
   const open = (k) => { const s = town({ auction: 'auction' }); roll(s, 1, 4); act('tycoon', s, 'p0', { type: 'pass' }); assert.equal(s.stage, 'auction'); return s; }, up = (s, p, add, from) => act('tycoon', s, p, { type: 'bidup', add, from });
   let s = town({}); roll(s, 1, 4); act('tycoon', s, 'p0', { type: 'pass' }); assert.equal(s.stage, 'end', 'usually it stays free');
   s = open(); assert(!up(s, 'p1', 50, 0)); assert(up(s, 'p1', 10, 50), 'not over yourself'); assert(up(s, 'p2', 10, 0), 'not on an old price'); assert(!up(s, 'p0', 10, 50)); assert(act('tycoon', s, 'p0', { type: 'bidout' }), 'the highest bidder stays in');
@@ -115,10 +115,46 @@ ok('Bluff: climbing ranks, no passing, and who starts after a call', () => {
   s = start({}); lay(s, 'p0', 0, 'K'); assert.equal(s.rank, 'K'); assert(!act('bluff', s, 'p1', { type: 'pass' }));
   for (const [v, truth, next] of [['right', true, 'p0'], ['right', false, 'p1'], ['pile', true, 'p1'], ['pile', false, 'p0']]) { s = start({ next: v }); lay(s, 'p0', truth ? 0 : 1, 'K'); act('bluff', s, 'p1', { type: 'call' }); assert.equal(s.show.next, next); T += 9000; G('bluff').tick(s, ctx); assert.equal(s.pids[s.turn], next); }
 });
-ok('Bluff: a call left open when everyone leaves doesn’t reach the next game', () => {
-  const s = mk('bluff', 3, {}, { real: true }); act('bluff', s, 'tv', { type: 'begin' }); const [a, b] = [s.pids[s.turn], s.pids[(s.turn + 1) % 3]];
-  act('bluff', s, a, { type: 'many', n: 1 }); act('bluff', s, a, { type: 'play', rank: 'K' }); act('bluff', s, b, { type: 'call' }); assert.equal(s.calling, b);
-  s.pids.filter(p => p !== a && p !== b).concat(a).forEach(p => G('bluff').remove(s, p, ctx)); assert.equal(s.phase, 'over'); act('bluff', s, 'tv', { type: 'begin' }); assert(!s.calling); J(G('bluff').tv(s, ctx));
+ok('Letter Hunt: the dictionary, three votes each, and sneaking in fakes', () => {
+  const D = require('../bundle/dictionary'); for (const w of ['cat', 'cats', 'box', 'boxes', 'went', 'children', 'stopped', 'cities', 'pizza', 'bigger', 'emails', 'colour']) assert(D.has(w), w); for (const w of ['xqz', 'catt', 'citys', 'boxs', 'zzz', 's', '']) assert(!D.has(w), w);
+  const L = G('letters'), go = (k, rules) => { const s = mk('letters', k, rules); act('letters', s, 'tv', { type: 'go' }); s.grid = 'CATSXQZDABEFGHIJ'.split(''); return s; }, sw = (s, p, path) => act('letters', s, p, { type: 'path', path });
+  const vote = (s, words) => { s.words = words; s.phase = 'challenge'; s.chEnds = T + 9e4; }, flag = (s, p, w) => act('letters', s, p, { type: 'flag', w });
+  let s = go(2, {}); assert(/dictionary/.test(sw(s, 'p0', [4, 5, 6]))); assert(!sw(s, 'p0', [0, 1, 2])); assert.deepEqual(s.words.p0, ['cat']);
+  s = go(2, { dict: 'off' }); assert(!sw(s, 'p0', [4, 5, 6])); assert.deepEqual(s.words.p0, ['xqz']);
+  const real = Object.assign({}, ctx, { pick: (a) => a[Math.floor(Math.random() * a.length)] }), deal = (s) => { s.phase = 'results'; L.action(s, 'tv', { type: 'go' }, real); };   // truly random grids
+  // the phones get every good word on the grid, as numbers, so a swipe can turn green; exactly the words the game would take
+  s = go(2, {}); act('letters', s, 'tv', { type: 'endround' }); { const s2 = mk('letters', 2, {}); let n = 0; for (let k = 0; k < 12; k++) { deal(s2); const ok = new Set(s2.ok), near = (a, b) => a !== b && Math.max(Math.abs((a >> 2) - (b >> 2)), Math.abs(a % 4 - b % 4)) === 1;
+    const walk = (p) => { const w = L.wordOf(s2.grid, 4, p); if (w.length >= 3) { assert.equal(ok.has(D.code(w)), D.has(w), w); n++; } if (p.length < 5) for (let i = 0; i < 16; i++) if (!p.includes(i) && near(p[p.length - 1], i)) walk(p.concat(i)); }; for (let i = 0; i < 16; i++) walk([i]); } assert(n > 1e4); }
+  s = go(2, { dict: 'off' }); assert.equal(s.ok, null);
+  // difficulty: easy has clearly more words, hard doesn't tell the phones what counts, and leaves the shortest word to the house rule
+  { const words = (level) => { const s = mk('letters', 2, {}); act('letters', s, 'tv', { type: 'set', key: 'level', value: level }); assert.equal(s.level, level); let n = 0; for (let k = 0; k < 40; k++) { deal(s); n += s.ok ? s.ok.length : 0; } return n / 40; };
+    const e = words('easy'), n = words('normal'); assert(e > n * 1.25, `easy ${e}, normal ${n}`); assert.equal(words('hard'), 0);
+    const s = mk('letters', 2, {}); act('letters', s, 'p1', { type: 'set', key: 'level', value: 'hard' }); assert.equal(s.level, 'normal', 'only the host'); act('letters', s, 'tv', { type: 'set', key: 'level', value: 'silly' }); assert.equal(s.level, 'normal');
+    act('letters', s, 'tv', { type: 'set', key: 'level', value: 'hard' }); act('letters', s, 'tv', { type: 'go' }); s.grid = 'CATSABCDEFGHIJKL'.split('');
+    assert(!sw(s, 'p0', [0, 1, 2])); assert.deepEqual(s.words.p0, ['cat']); s.rules = { min: 4 }; assert(/4\+/.test(sw(s, 'p1', [0, 1, 2]))); assert(!sw(s, 'p1', [0, 1, 2, 3])); assert(!/"ok":/.test(J(L.phone(s, 'p0', ctx)))); }
+  // usual: three votes, even against real words; a vote can be taken back
+  s = go(4, {}); vote(s, { p0: ['cat', 'dog', 'sun', 'pen'], p1: [], p2: [], p3: [] }); for (const w of ['cat', 'dog', 'sun']) assert(!flag(s, 'p1', w)); assert(/3 votes/.test(flag(s, 'p1', 'pen'))); assert(!flag(s, 'p1', 'dog')); assert(!flag(s, 'p1', 'pen')); flag(s, 'p2', 'cat');
+  act('letters', s, 'tv', { type: 'endchallenge' }); assert.equal(s.scores.p0, 3, 'only the cat had half the votes'); assert.equal(s.scores.p1, 0);
+  s = go(3, { dict: 'off' }); vote(s, { p0: ['cat', 'dog', 'sun', 'pen'], p1: [], p2: [] }); for (const w of ['cat', 'dog', 'sun', 'pen']) assert(!flag(s, 'p1', w));
+  // fakes: three at most, nobody else is told, one spotter is enough, and real words are safe
+  s = go(3, { dict: 'sneak' }); for (const p of [[4, 5, 6], [5, 6, 7], [6, 5, 4]]) assert(!sw(s, 'p0', p)); assert(/already/.test(sw(s, 'p0', [7, 6, 5]))); assert(!sw(s, 'p0', [0, 1, 2])); assert.equal(s.words.p0.length, 4);
+  assert(/"fakes":\["xqz"/.test(J(L.phone(s, 'p0', ctx)))); assert(!/xqz/i.test(J(L.phone(s, 'p1', ctx)) + J(L.tv(s, ctx))), 'only you know about your fakes');
+  vote(s, s.words); flag(s, 'p1', 'xqz'); flag(s, 'p2', 'xqz'); flag(s, 'p1', 'cat'); flag(s, 'p2', 'cat'); for (const v of [J(L.tv(s, ctx)), J(L.phone(s, 'p2', ctx))]) assert(!/❌|spotted|got away/.test(v));
+  act('letters', s, 'tv', { type: 'endchallenge' }); assert.equal(s.scores.p0, 3, 'the cat and two fakes'); assert.equal(s.scores.p1, 1); assert.equal(s.scores.p2, 1); assert(/got away/.test(J(L.tv(s, ctx))) && /spotted/.test(J(L.tv(s, ctx))));
+  // alone, or with nothing to vote on, there is no waiting
+  s = go(1, {}); sw(s, 'p0', [0, 1, 2]); T += 2e5; L.tick(s, ctx); assert.equal(s.phase, 'results'); assert.equal(s.scores.p0, 1); s = go(3, {}); T += 2e5; L.tick(s, ctx); assert.equal(s.phase, 'results');
+});
+ok('Bluff: only the player whose turn it is can call, or anyone if the house says so', () => {
+  const start = (rules) => { const s = mk('bluff', 3, rules); act('bluff', s, 'tv', { type: 'begin' }); s.turn = 0; s.hands = { p0: ['KS', '2S'], p1: ['AS', '4S'], p2: ['6S', '7S'] }; return s; };
+  const lay = (s, p, r) => { act('bluff', s, p, { type: 'pick', card: 0 }); return act('bluff', s, p, { type: 'play', rank: r }); }, sees = (s, p) => J(G('bluff').phone(s, p, ctx)).includes('"type":"call"');
+  let s = start({}); lay(s, 'p0', 'K'); assert(sees(s, 'p1') && !sees(s, 'p2') && !sees(s, 'p0')); assert(act('bluff', s, 'p2', { type: 'call' })); assert(!s.show); act('bluff', s, 'p0', { type: 'call' }); assert(!s.show);
+  act('bluff', s, 'p1', { type: 'pass' }); assert(sees(s, 'p2') && !sees(s, 'p1')); act('bluff', s, 'p2', { type: 'call' }); assert.equal(s.show.by, 'p2');
+  s = start({ call: 'any' }); lay(s, 'p0', 'K'); assert(sees(s, 'p1') && sees(s, 'p2') && !sees(s, 'p0')); act('bluff', s, 'p2', { type: 'call' }); assert.equal(s.show.by, 'p2');
+  // last cards: the next player calls, lets it go, or runs out of time
+  const end = (rules) => { const x = start(rules); x.hands.p0 = ['2S']; lay(x, 'p0', 'K'); assert(x.ends); return x; };
+  s = end({}); assert(sees(s, 'p1') && !sees(s, 'p2')); act('bluff', s, 'p2', { type: 'call' }); act('bluff', s, 'p2', { type: 'pass' }); assert(!s.show && s.phase === 'play'); act('bluff', s, 'p1', { type: 'call' }); assert(s.show.lie); assert.equal(s.hands.p0.length, 1);
+  s = end({}); act('bluff', s, 'p1', { type: 'pass' }); assert.equal(s.winner, 'p0'); s = end({}); T += 13000; G('bluff').tick(s, ctx); assert.equal(s.winner, 'p0');
+  s = end({}); G('bluff').remove(s, 'p1', ctx); assert(sees(s, 'p2')); s = end({ call: 'any' }); assert(sees(s, 'p2'));
 });
 ok('28: the first bid, bidding over a partner, and asking for the trump', () => {
   const B = G('tw28').test, at = { pids: P(4), turn: 2, bid: 0, bidder: null };
@@ -126,8 +162,8 @@ ok('28: the first bid, bidding over a partner, and asking for the trump', () => 
   for (const v of ['must', 'any']) { const s = mk('tw28', 4, { ask: v }); Object.assign(s, { phase: 'play', bidder: 'p0', bid: 14, turn: 1, trump: 'S', down: '7S', open: false, first: { p0: ['7S'], p1: [], p2: [], p3: [] }, hands: { p0: ['8H'], p1: ['JS', '7D'], p2: ['9H'], p3: ['KH'] }, trick: [{ p: 'p0', c: 'AH' }] }); act('tw28', s, 'p1', { type: 'open' }); assert(s.open); assert.equal(B.legal(s, 'p1').length, v === 'must' ? 1 : 2); }
 });
 ok('Seep: under 9 points, the first seep and the last card', () => {
-  for (const [v, won] of [['lose', 0], ['play', -1]]) { const s = mk('seep', 4, { low: v }, { real: true }); act('seep', s, 'tv', { type: 'begin' }); act('seep', s, 'tv', { type: 'points', values: { pts: 95, s0: 0, s1: 50 } }); assert.equal(s.result.won, won); }
   const last = (rules, hands, more) => { const s = mk('seep', 4, rules); act('seep', s, 'tv', { type: 'begin' }); Object.assign(s, { phase: 'play', turn: 0, loose: ['5H'], houses: [], hands, seep: [0, 0], got: [[], []] }, more); if (s.phase === 'play') act('seep', s, 'p0', { type: 'do', card: '5S', move: 'take:5H' }); return s; };
+  for (const [v, won] of [['lose', 1], ['play', -1]]) { const s = last({ low: v }, { p0: ['5S'], p1: [], p2: [], p3: [] }, { seep: [50, 0], taker: 1, got: [[], ['KS', 'QS', 'JS', '10S', '9S', '8S', '7S', '6S', '4S', '3S', '2S', 'AS', '10D', 'AH', 'AD', 'AC']] }); assert.equal(s.result.pts[0], 5); assert.equal(s.result.won, won); }
   for (const v of ['no', 'yes']) { const s = last({ last: v }, { p0: ['5S'], p1: [], p2: [], p3: [] }); assert(s.result, 'the deal is over'); assert.equal(s.result.seep[0], v === 'yes' ? 50 : 0); }
   for (const v of [25, 50]) { const s = last({ first: v }, { p0: ['9S', '2D'], p1: [], p2: [], p3: [] }, { phase: 'first', bid: 9, loose: ['9H'], deck: ['KD', 'QD', 'JD', '8D'] }); assert(!act('seep', s, 'p0', { type: 'do', card: '9S', move: 'take:9H' })); assert.equal(s.seep[0], v); }
 });

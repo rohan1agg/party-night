@@ -48,7 +48,7 @@ function candidates() {
       if (m && m.version === name && m.api === SHELL_API) out.push({ dir, manifest: m, builtin: false });
     }
   } catch (e) { /* no cache yet */ }
-  return out.filter(c => c.manifest.api === SHELL_API).sort((a, b) => cmpVersion(b.manifest.version, a.manifest.version) || (a.builtin ? 1 : -1));
+  return out.filter(c => c.manifest.api === SHELL_API).sort((a, b) => cmpVersion(b.manifest.version, a.manifest.version) || (a.builtin ? -1 : 1));   // on a tie the games that came with this copy win: a download of the same number is the same games, or older than the code being worked on
 }
 
 // Load the newest bundle that works; fall back to older ones (finally the built-in one). The engine runs

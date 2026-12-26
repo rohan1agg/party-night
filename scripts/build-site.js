@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE = path.join(ROOT, 'site', 'index.html');
-const { MOODS, inMood, GAME_FILES } = require(path.join(ROOT, 'bundle', 'engine.js'));
+const { MOODS, inMood, GAME_FILES, ARCHIVED } = require(path.join(ROOT, 'bundle', 'engine.js'));
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'config.json'), 'utf8'));
 // the site's own address lives in one place, together with where the apps look for updates
 config.site = require(path.join(ROOT, 'shell', 'environments.json')).production.site;
@@ -22,7 +22,7 @@ if (config.github) {
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const games = GAME_FILES.map(f => require(path.join(ROOT, 'bundle', 'games', f)));
+const games = GAME_FILES.filter(f => !ARCHIVED.includes(f)).map(f => require(path.join(ROOT, 'bundle', 'games', f)));
 let html = fs.readFileSync(PAGE, 'utf8');
 
 // game list
@@ -60,7 +60,7 @@ const macReady = !!(config.site && config.mac && mac);
 html = html.replace(/(<!-- install:mac -->)[\s\S]*?(<!-- \/install -->)/, (m, a, b) => a + installHtml(macReady ? config.site : '') + b);
 fs.writeFileSync(SCRIPT, fillScript(fs.readFileSync(SCRIPT, 'utf8'), macReady ? config.mac : '', macReady ? mac : null));
 
-const count = games.length;
-html = html.replace(/<p class="lead small">\w+ games,/, `<p class="lead small">${['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'][count] || count} games,`);
+const tools = games.filter(G => G.mood === 'tools').length, count = games.length - tools;
+html = html.replace(/<p class="lead small">\w+ games,[^<]*/, `<p class="lead small">${count} games, from quiet bluffing to loud chaos, and ${tools} tools for playing with your own cards and dice.`);
 fs.writeFileSync(PAGE, html);
-console.log(`site/index.html updated: ${count} games in ${groups.length} groups; links: ${Object.keys(LINKS).filter(k => config[k]).concat(macReady ? ['mac command'] : []).join(', ') || 'none yet'}`);
+console.log(`site/index.html updated: ${count} games and ${tools} tools in ${groups.length} groups; links: ${Object.keys(LINKS).filter(k => config[k]).concat(macReady ? ['mac command'] : []).join(', ') || 'none yet'}`);

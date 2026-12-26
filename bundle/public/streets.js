@@ -1,4 +1,4 @@
-// Tycoon Town's street pictures: our own little poster-style drawings, made of plain SVG shapes. One for every
+// Street King's street pictures: our own little poster-style drawings, made of plain SVG shapes. One for every
 // street and line in every city, no image files and nothing to download. PNStreets.draw('nyc', 3) → an <svg>.
 (() => {
   'use strict';

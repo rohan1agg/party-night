@@ -27,26 +27,9 @@ const GAMES = {
     const jack = /^J/.test(l.card);
     return { text: l.removed != null ? 'removed a chip with a one-eyed jack' : `played ${jack ? 'a two-eyed jack' : C.label(l.card)}` };
   },
-  bluff(b, s, m) {
-    if (!b.real) return null;
-    if (m.type === 'was' && b.calling) return { text: m.ok ? 'says it was true' : 'says it was a bluff', alts: [{ label: m.ok ? 'It was a bluff' : 'It was true', acts: [{ type: 'was', ok: !m.ok }] }] };
-    if (s.pile.length <= b.pile.length) return null;
-    const g = s.pile[s.pile.length - 1], opening = !b.pile.length, who = g.p, max = Math.min(4 * b.decks, b.count[who]);
-    return { text: `put down ${plural(g.n, 'card')}`, alts: Array.from({ length: max }, (_, i) => i + 1).filter(n => n !== g.n)
-      .map(n => ({ label: String(n), acts: [{ type: 'many', n }].concat(opening ? [{ type: 'play', rank: g.rank || s.rank }] : []) })) };
-  },
-  tw28(b, s, m) {
-    if (!b.real) return null;
-    if (m.type === 'redeal') return { text: 'had no points and asked for a new deal' };
-    if (m.type !== 'points' || b.phase !== 'play') return null;
-    const n = Number(values(m).pts);
-    return { text: `entered ${plural(n, 'point')}`, form: { fields: [num('pts', 'The right points (0–28)', n, { min: 0, max: 28 })], act: { type: 'points' } } };
-  },
-  seep(b, s, m, pid, ctx) {
-    if (!b.real || m.type !== 'points' || b.phase !== 'play') return null;
-    const v = values(m), n = (t) => C.teamName(b, t, ctx);
-    return { text: `entered ${Number(v.pts)} card points for ${n(0)}${Number(v.s0) || Number(v.s1) ? `, and seeps of ${Number(v.s0)} and ${Number(v.s1)}` : ''}`,
-      form: { fields: [num('pts', `Card points for ${n(0)}`, Number(v.pts), { min: 0, max: 100 }), num('s0', `Seep points: ${n(0)}`, Number(v.s0), { min: 0 }), num('s1', `Seep points: ${n(1)}`, Number(v.s1), { min: 0 })], act: { type: 'points' } } };
+  pegs(b, s, m) {
+    if (!b.real || !['play', 'discard'].includes(m.type)) return null;
+    return { text: m.type === 'discard' ? 'says they can’t move' : `played ${m.card === 'X' ? 'a joker' : /^(A|8)$/.test(m.card) ? `an ${m.card}` : `a ${m.card}`}` };
   },
   cardtable(b, s, m) {
     if (m.type !== 'score') return null;
@@ -59,7 +42,7 @@ const GAMES = {
     return null;
   },
 };
-const TYPES = ['roll', 'play', 'many', 'was', 'redeal', 'points', 'score', 'award', 'bjpay'];
+const TYPES = ['roll', 'play', 'discard', 'score', 'award', 'bjpay'];
 const applies = (id, m) => !!GAMES[id] && TYPES.includes(m.type);
 
 // a copy of the game to go back to. Chip Bank's own undo list is long, so only its length is kept.

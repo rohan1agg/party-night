@@ -3,6 +3,7 @@
 // Two-eyed jacks (♦ ♣) are wild: place anywhere. One-eyed jacks (♠ ♥) remove an opponent's chip (not from a finished line).
 // The board is shuffled fresh every game. Two teams need 2 lines to win, three teams need 1.
 
+const N = require('../num');
 const rule = require('../variants').of('line');
 const C = require('./cardkit');
 const SUITS = ['S', 'H', 'D', 'C'];
@@ -78,7 +79,7 @@ function findLines(s, i, t) {
 }
 
 const goal = (s) => Number(rule(s, 'need')) || (s.teams === 2 ? 2 : 1);
-const TIMES = [0, 30, 60, 120];                       // seconds per turn (0 = no limit)
+const TEAM_N = (s) => N.R(2, Math.max(2, Math.min(3, s.pids.length))), TIMES = N.R(10, 600, { words: { 0: 'No limit' }, stops: [0, 10, 15, 30, 45, 60, 90, 120, 180, 300, 600], unit: 'sec' });                       // seconds per turn (0 = no limit)
 function startClock(s, ctx) { s.turnEnds = s.secs ? ctx.now() + s.secs * 1000 : 0; }
 function nextTurn(s, ctx) {
   delete s.sel[current(s)]; delete s.board1[current(s)];
@@ -118,8 +119,8 @@ module.exports = {
     const host = ctx.isHost(pid);
     if (s.phase === 'setup') {
       if (m.type === 'real') { if (host) C.set(s, m); return; }
-      if (m.type === 'teams' && host && [2, 3].includes(Number(m.value))) { s.teams = Number(m.value); return; }
-      if (m.type === 'secs' && host && TIMES.includes(Number(m.value))) { s.secs = Number(m.value); return; }
+      if (m.type === 'teams' && host) { s.teams = N.fit(m.value, TEAM_N(s)) || s.teams; return; }
+      if (m.type === 'secs' && host) { const v = N.fit(m.value, TIMES); if (v !== null) s.secs = v; return; }
       if (m.type === 'begin' && host) {
         if (s.pids.length < s.teams) return `Need at least ${s.teams} players`;
         s.board = buildBoard(ctx); s.chips = Array(100).fill(null); s.locked = Array(100).fill(false);
@@ -180,8 +181,8 @@ module.exports = {
       return { title: 'Lineup', components: [
         { t: 'big', label: 'Lineup', text: '🟦 Five in a row, with cards', sub: 'Play a card from your phone to put your team’s chip on a matching space. ★ corners count for everyone. Two-eyed jacks (♦ ♣) go anywhere; one-eyed jacks (♠ ♥) remove an opponent chip. Make 5 in a row!' },
         C.setting(s), s.real ? { t: 'banner', cls: 'info', text: `Shuffle two decks together, without jokers, and deal ${HAND[Math.min(12, Math.max(2, s.pids.length))]} cards each` } : null,
-        { t: 'seg', label: 'Teams', items: [2, 3].map(v => ({ label: `${v} teams`, sub: `win with ${goal(Object.assign({}, s, { teams: v })) === 1 ? '1 line' : goal(Object.assign({}, s, { teams: v })) + ' lines'}`, selected: s.teams === v, act: { type: 'teams', value: v } })) },
-        { t: 'seg', label: 'Time per turn', items: TIMES.map(v => ({ label: v ? `${v} sec` : 'No limit', selected: s.secs === v, act: { type: 'secs', value: v } })) },
+        N.num('Teams', Math.min(s.teams, TEAM_N(s).max), TEAM_N(s), { type: 'teams' }, { name: 'value', sub: `Win with ${goal(s) === 1 ? '1 line' : goal(s) + ' lines'}` }),
+        N.num('Time per turn', s.secs, TIMES, { type: 'secs' }, { name: 'value' }),
         { t: 'list', title: 'Teams (sit so teams alternate)', items: s.pids.map((p, i) => ({ text: ctx.name(p), color: TEAMS[i % s.teams].color, right: TEAMS[i % s.teams].label })) },
         { t: 'buttons', items: [{ label: s.real ? 'Start' : 'Deal', cls: 'primary', act: { type: 'begin' } }] },
       ].filter(Boolean) };

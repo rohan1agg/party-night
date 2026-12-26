@@ -1,4 +1,4 @@
-// Money Printer: blind bidding where money is unlimited. Every player runs a country's central bank and
+// Central Banks: blind bidding where money is unlimited. Every player runs a country's central bank and
 // buys companies with money they print themselves. Best collection wins, except that whoever printed the
 // most in total is ruined by inflation and can't win. Nobody but the Chair and the buyer knows what was paid.
 const LANDS = [['🦊', 'Foxland'], ['🐻', 'Bearovia'], ['🦉', 'Owlstria'], ['🐙', 'Octavia'], ['🦩', 'Flamingia'], ['🐢', 'Turtonia']];
@@ -75,7 +75,7 @@ const rules = { t: 'list', title: 'What scores', items: [['Each company', 'its s
 const bidForm = (s, label) => ({ t: 'form', key: `bid${s.round}`, fields: [{ type: 'number', name: 'bid', label, min: 0, max: MAX, value: '', placeholder: 'e.g. 5000' }], submit: { label: 'Lock it in', act: { type: 'bid' } } });
 
 module.exports = {
-  id: 'printer', mood: 'board', name: 'Money Printer', tagline: 'Like QE: print any amount, just not the most', min: 3, max: 6, time: '30–45 min',
+  id: 'printer', mood: 'board', name: 'Central Banks', tagline: 'Like QE: print any amount, just not the most', min: 3, max: 6, time: '30–45 min',
   about: 'You run a central bank, so bid whatever you like: money is endless. Buy the best companies in secret auctions, but whoever printed the most by the end goes bust and can’t win.',
   okState: (s) => s.v === 1,
 
@@ -101,7 +101,7 @@ module.exports = {
   action(s, pid, m, ctx) {
     const host = ctx.isHost(pid);
     if (s.phase === 'setup' || s.phase === 'over') {
-      if (m.type === 'begin' && host) { if (s.pids.length < 3) return 'Money Printer needs at least 3 players'; begin(s, ctx); }
+      if (m.type === 'begin' && host) { if (s.pids.length < 3) return 'Central Banks needs at least 3 players'; begin(s, ctx); }
       return;
     }
     if (m.type === 'force' && host && m.phase === s.phase && m.round === s.round) {
@@ -124,7 +124,7 @@ module.exports = {
   },
 
   tv(s, ctx) {
-    const title = 'Money Printer';
+    const title = 'Central Banks';
     if (s.phase === 'setup') {
       return { title, components: [
         { t: 'big', label: title, text: '🖨️ Money is endless. Restraint isn’t.', sub: 'Each round the Chair makes an open bid and everyone else bids in secret. Bid anything at all, and the highest bid buys the company. But whoever printed the most by the end can’t win.' },
@@ -151,9 +151,9 @@ module.exports = {
   },
 
   phone(s, pid, ctx) {
-    const title = 'Money Printer', host = ctx.isHost(pid);
+    const title = 'Central Banks', host = ctx.isHost(pid);
     const again = (label) => host ? { t: 'buttons', items: [{ label, cls: 'primary', act: { type: 'begin' } }] } : null;
-    if (s.phase === 'setup') return { title, components: [{ t: 'big', text: '🖨️ Money Printer', sub: 'Bid any amount you like. Just don’t print the most.' }, again('Start printing'), rules] };
+    if (s.phase === 'setup') return { title, components: [{ t: 'big', text: '🏦 Central Banks', sub: 'Bid any amount you like. Just don’t print the most.' }, again('Start printing'), rules] };
     if (s.phase === 'over') { const i = s.results.findIndex(r => r.p === pid), r = s.results[i], first = s.results.find(x => !x.bust); return { title: 'Game over', components: [r ? { t: 'big', label: 'Final result', text: r.bust ? '💸 Bust!' : first === r ? 'You win! 🏆' : `${r.total} points`, sub: `You printed ${money(r.spent)}` } : null, again('Play again')] }; }
     const f = s.deck[s.round], c = [], chair = pid === s.chair;
     const mine = { t: 'card', children: [{ t: 'h', text: `${land(s, pid)[0]} ${land(s, pid)[1]}`, sub: `You’ve printed ${money(s.spent[pid])} so far. Keep that quiet.` }, { t: 'list', items: s.won[pid].map(x => ({ text: `${SECTORS[x.sector][0]} ${x.name}`, right: stars(x.value) + (x.home === s.land[pid] ? ' ⌂' : '') })), empty: 'No companies yet' }] };

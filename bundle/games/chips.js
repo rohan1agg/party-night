@@ -1,5 +1,6 @@
 // Chip Bank: you have real cards but no chips. Phones are everyone's stack; the TV shows the pot.
 // Modes: Poker (Texas Hold'em style blinds and betting rounds, side pots) and Teen Patti (boot, blind/seen, chaal, show).
+const N = require('../num');
 const STREETS = ['Pre-flop', 'Flop', 'Turn', 'River'];
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -239,12 +240,12 @@ function hostTools(s, ctx, forTV) {
     { t: 'buttons', items: s.pids.map(p => ({ label: s.out[p] ? `Seat ${ctx.name(p)}` : `Sit out ${ctx.name(p)}`, cls: 'ghost', act: { type: 'sitout', p } })) },
   ];
 }
-const CYCLES = { start: [500, 1000, 2000, 5000, 10000], bb: [2, 10, 20, 50, 100, 200], boot: [1, 5, 10, 20, 50, 100], minbet: [5, 10, 25, 50, 100] };
+const STAKES = { start: N.R(100, 100000, { stops: [100, 200, 500, 1000, 1500, 2000, 3000, 5000, 10000, 20000, 50000, 100000] }), bb: N.R(2, 1000, { stops: [2, 4, 10, 20, 50, 100, 200, 500, 1000] }), boot: N.R(1, 1000, { stops: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000] }), minbet: N.R(1, 1000, { stops: [1, 2, 5, 10, 25, 50, 100, 200, 500, 1000] }) };
 const MODES = ['poker', 'teenpatti', 'blackjack', 'roulette'];
 
 // Option rows: every choice visible, the current one highlighted. withStart=false between hands (stacks already dealt).
 function settingsPickers(s, withStart = true) {
-  const opt = (key, v, label) => ({ label, selected: s.settings[key] === v, act: { type: 'set', key, value: v } });
+  const box = (key, label, sub) => N.num(label, s.settings[key], STAKES[key], { type: 'set', key }, { name: 'value', sub });
   const rows = [
     { t: 'seg', label: 'Game', items: [
       { label: '♠️ Poker', sub: 'Blinds, flop, turn, river', selected: s.mode === 'poker', act: { type: 'set', key: 'mode', value: 'poker' } },
@@ -253,22 +254,22 @@ function settingsPickers(s, withStart = true) {
       { label: '🎡 Roulette', sub: 'Bet on the wheel, house pays', selected: s.mode === 'roulette', act: { type: 'set', key: 'mode', value: 'roulette' } },
     ] },
   ];
-  if (withStart) rows.push({ t: 'seg', label: 'Chips each player starts with', items: CYCLES.start.map(v => opt('start', v, v.toLocaleString('en-US'))) });
-  if (s.mode === 'roulette') rows.push({ t: 'seg', label: 'Smallest chip', items: CYCLES.minbet.map(v => opt('minbet', v, String(v))) });
+  if (withStart) rows.push(box('start', 'Chips each player starts with'));
+  if (s.mode === 'roulette') rows.push(box('minbet', 'Smallest chip'));
   else if (s.mode === 'blackjack') {
-    rows.push({ t: 'seg', label: 'Minimum bet', items: CYCLES.minbet.map(v => opt('minbet', v, String(v))) });
+    rows.push(box('minbet', 'Minimum bet'));
     rows.push({ t: 'seg', label: 'Who pays the winners', items: [
       { label: 'The dealer', sub: 'dealer’s chips are the bank; dealer rotates', selected: s.settings.bank === 'dealer', act: { type: 'set', key: 'bank', value: 'dealer' } },
       { label: 'The house', sub: 'an endless bank; the TV keeps score', selected: s.settings.bank === 'house', act: { type: 'set', key: 'bank', value: 'house' } },
     ] });
-  } else if (s.mode === 'poker') rows.push({ t: 'seg', label: 'Blinds (small / big)', items: CYCLES.bb.map(v => opt('bb', v, `${Math.max(1, Math.floor(v / 2))} / ${v}`)) });
-  else rows.push({ t: 'seg', label: 'Boot (everyone pays this to start a hand)', items: CYCLES.boot.map(v => opt('boot', v, String(v))) });
+  } else if (s.mode === 'poker') rows.push(box('bb', 'Big blind', `Small blind: ${Math.max(1, Math.floor(s.settings.bb / 2))}`));
+  else rows.push(box('boot', 'Boot', 'Everyone pays this to start a hand'));
   return { t: 'card', children: rows };
 }
 function applySetting(s, m) {
   if (m.key === 'mode') { if (MODES.includes(m.value)) s.mode = m.value; return; }
   if (m.key === 'bank') { if (m.value === 'dealer' || m.value === 'house') s.settings.bank = m.value; return; }
-  if (CYCLES[m.key] && CYCLES[m.key].includes(Number(m.value))) s.settings[m.key] = Number(m.value);
+  if (Object.prototype.hasOwnProperty.call(STAKES, m.key)) s.settings[m.key] = N.fit(m.value, STAKES[m.key]) || s.settings[m.key];
 }
 
 module.exports = {

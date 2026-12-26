@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "PN_DEV=1 node server.js",
-    "test": "node tests/fuzz.js && node tests/engine.js && node tests/rules.js && node tests/variants.js && node tests/updates.js && node tests/security.js",
+    "test": "node tests/fuzz.js && node tests/engine.js && node tests/rules.js && node tests/variants.js && node tests/updates.js && node tests/security.js && node tests/tabs.js && node tests/lines.js && node tests/newgames.js && node tests/strategy.js && node tests/choke.js && node tests/numbers.js && node tests/fight.js && node tests/extensions.js",
     "release": "node scripts/release.js",
     "keygen": "node scripts/keygen.js",
     "build-bundle": "node scripts/build-bundle.js",

@@ -26,13 +26,16 @@ function swipe(size) {
 function acts(comps, out = []) {
   for (const c of comps || []) {
     if (!c) continue;
-    if (c.items && (c.t === 'buttons' || c.t === 'choice' || c.t === 'cards' || c.t === 'seg' || c.t === 'hand')) c.items.forEach(b => b && b.act && !b.disabled && out.push(b.act));
+    if (c.t === 'num') [c.min, c.max, ctx.rint(c.min, c.max), 0, 'x'].forEach(v => out.push(Object.assign({}, c.act, { [c.name]: v })));
+    if (c.t === 'pick') c.items.forEach(i => out.push(Object.assign({}, c.act, { [c.name]: i.value })));
+    if (c.items && (c.t === 'buttons' || c.t === 'choice' || c.t === 'cards' || c.t === 'seg' || c.t === 'hand' || c.t === 'mjhand')) c.items.forEach(b => b && b.act && !b.disabled && out.push(b.act));
     if (c.t === 'form') {
       const v = {};
       c.fields.forEach(f => { v[f.name] = f.type === 'checks' ? f.items.filter(() => Math.random() < 0.4).map(i => i.value) : f.type === 'number' ? ctx.rint(0, 50) : f.type === 'select' ? ctx.pick(f.items).value : ctx.pick(['zzq', 'qqx', 'blorp', '<b>x</b>']); });
       out.push(Object.assign({}, c.submit.act, { values: v }));
     }
     if (c.t === 'hexes') c.spots.concat(c.tiles).forEach(i => i.act && out.push(i.act));
+    if (c.t === 'seabed') c.tiles.forEach(i => i.act && out.push(i.act));
     if (c.t === 'lgrid' && c.act) for (let k = 0; k < 6; k++) out.push(Object.assign({}, c.act, { path: swipe(c.size) }));
     if (c.t === 'cboard') c.cells.forEach(i => i.act && out.push(i.act));
     if (c.t === 'ludo') c.tokens.forEach(x => x.act && out.push(x.act));
@@ -50,15 +53,18 @@ for (const g of only ? [only] : ALL) {
   const G = require(path.join(GAMES_DIR, g));
   let errs = 0;
   for (let game = 0; game < rounds; game++) {
-    const n = Math.min(G.max, ctx.rint(Math.max(G.min, 4), 7));
+    const n = Math.min(G.max, ctx.rint(Math.max(G.min, 4), 8));
     const all = [...Array(n)].map((_, i) => 'p' + i); all.forEach(p => { names[p] = p; });
     const s = G.create(all.slice(), ctx);
     // every other game is played with random house rules
     if (V.has(G.id) && game % 2) { s.rules = {}; for (const [k, r] of Object.entries(V.RULES[G.id])) s.rules[k] = ctx.pick(r.opts)[0]; }
+    // and the editions take turns
+    if (s.edition && G.test && G.test.EDITIONS) G.action(s, 'tv', { type: 'edition', v: Object.keys(G.test.EDITIONS)[game % Object.keys(G.test.EDITIONS).length] }, ctx);
     for (let step = 0; step < 2500; step++) {
       T += ctx.rint(0, 4000);
       try {
         if (G.tick) G.tick(s, ctx);
+        if (G.step && s.phase === 'play') for (let k = 0; k < 12; k++) JSON.stringify(G.step(s, ctx, Object.fromEntries(s.pids.map(p => [p, { mx: ctx.rint(-1, 1), my: ctx.rint(-1, 1), ax: ctx.rint(-1, 1), ay: ctx.rint(-1, 1), b: [ctx.rint(0, 3), ctx.rint(0, 3), ctx.rint(0, 3)], at: T, gap: 20 }])), ctx.rint(1, 100) / 1000));
         if (Math.random() < 0.004 && s.pids.length > 1) {
           const victim = ctx.pick(s.pids.filter(p => p !== 'p0'));
           if (victim) { const e = G.remove && G.remove(s, victim, ctx); if (!e && s.pids.includes(victim) && !G.keepsRemoved) s.pids = s.pids.filter(p => p !== victim); }

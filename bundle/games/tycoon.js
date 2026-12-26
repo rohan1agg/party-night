@@ -1,4 +1,4 @@
-// Tycoon Town: roll, buy streets, build houses, trade, and bankrupt your friends.
+// Street King: roll, buy streets, build houses, trade, and bankrupt your friends.
 const D = require('./dicekit');
 const rule = require('../variants').of('tycoon');
 const START_CASH = 1500, PASS_START = 200, JAIL_FINE = 50;
@@ -29,7 +29,15 @@ const CITIES = {
   sf: { name: 'San Francisco', icon: '🌉', streets: ['Geneva Avenue', 'Ocean Avenue', 'Irving Street', 'Judah Street', 'Haight Street', 'Divisadero Street', 'Mission Street', 'Valencia Street', 'Castro Street', 'Grant Avenue', 'Columbus Avenue', 'Fillmore Street', 'Market Street', 'The Embarcadero', 'California Street', 'Lombard Street'], lines: ['N Judah', 'F Market', 'Cable Car', 'BART'] },
   delhi: { name: 'Delhi', icon: '🕌', streets: ['Paharganj', 'Chawri Bazar', 'Karol Bagh', 'Chandni Chowk', 'Lajpat Nagar', 'Sarojini Nagar', 'Rajouri Garden', 'Dilli Haat', 'Hauz Khas', 'Saket', 'Vasant Kunj', 'Greater Kailash', 'Janpath', 'Khan Market', 'Connaught Place', 'Chanakyapuri'], lines: ['Yellow Line', 'Blue Line', 'Pink Line', 'Airport Express'] },
   mumbai: { name: 'Mumbai', icon: '🌊', streets: ['Kurla', 'Chor Bazaar', 'Crawford Market', 'Dadar', 'Andheri', 'Powai', 'Versova', 'Juhu Beach', 'Hill Road', 'Linking Road', 'Colaba Causeway', 'Fort', 'Worli Sea Face', 'Marine Drive', 'Pali Hill', 'Malabar Hill'], lines: ['Western Line', 'Central Line', 'Harbour Line', 'Metro Line 1'] },
-  town: { name: 'Tycoon Town', icon: '🎪', streets: ['Pebble Lane', 'Puddle Street', 'Maple Row', 'Birch Avenue', 'Harbour Walk', 'Lighthouse Road', 'Market Square', 'Bakers Lane', 'Rocket Plaza', 'Comet Court', 'Sunset Strip', 'Palm Drive', 'Crystal Heights', 'Diamond Bay', 'Skyline Tower', 'Golden Summit'], lines: ['Old Tram', 'Harbour Ferry', 'Sky Rail', 'Night Bus'] },
+  town: { name: 'Street King', icon: '🎪', streets: ['Pebble Lane', 'Puddle Street', 'Maple Row', 'Birch Avenue', 'Harbour Walk', 'Lighthouse Road', 'Market Square', 'Bakers Lane', 'Rocket Plaza', 'Comet Court', 'Sunset Strip', 'Palm Drive', 'Crystal Heights', 'Diamond Bay', 'Skyline Tower', 'Golden Summit'], lines: ['Old Tram', 'Harbour Ferry', 'Sky Rail', 'Night Bus'] },
+};
+const EDITIONS = { classic: { name: 'The classic', sub: 'just the streets' }, news: { name: 'Front Page', sub: 'a headline every round' } };
+// Front Page: from round 2, each round has one headline. All of them come up once before any comes back
+const NEWS = {
+  party: { icon: '🎪', title: 'Street party', text: 'rent is double on @' }, strike: { icon: '🚇', title: 'Transit strike', text: 'no rent on transit lines' },
+  sale: { icon: '🏗️', title: 'Builders’ sale', text: 'houses cost half' }, holiday: { icon: '🧾', title: 'Tax holiday', text: 'nobody pays tax' },
+  parade: { icon: '🏁', title: 'Parade at START', text: '$200 extra when you pass START' }, rain: { icon: '🌧️', title: 'Washout', text: 'rent is half on every street' },
+  gift: { icon: '🎂', title: 'The bank’s birthday', text: 'everyone just got $50' }, police: { icon: '🚓', title: 'Police picnic', text: 'nobody can be sent to Lockup' },
 };
 const STREET_NO = {}, LINE_NO = {};
 BOARD.forEach((b, i) => { if (b.transit) LINE_NO[i] = Object.keys(LINE_NO).length; else if (b.kind === 'prop') STREET_NO[i] = Object.keys(STREET_NO).length; });
@@ -60,11 +68,24 @@ const groupIdx = (g) => BOARD.map((b, i) => (b.g === g ? i : -1)).filter(i => i 
 // ---------- rules helpers ----------
 function current(s) { return s.order[s.turn]; }
 function ownsGroup(s, pid, g) { return groupIdx(g).every(i => s.owner[i] === pid); }
+const news = (s, id) => !!s.news && s.news.id === id;
+const houseCost = (s, i) => GROUPS[BOARD[i].g].house / (news(s, 'sale') ? 2 : 1);
+const headline = (s) => { const n = NEWS[s.news.id]; return `${n.icon} ${n.title}: ${n.text.replace('@', () => setStreets(s, s.news.g))}`; };
+const paper = (s) => (s.news && s.phase === 'play' ? { t: 'banner', cls: 'warn', text: '🗞️ ' + headline(s) } : null);
+function print(s, ctx) {
+  if (s.edition !== 'news') return;
+  if (!s.press || !s.press.length) s.press = ctx.shuffle(Object.keys(NEWS));
+  s.news = { id: s.press.pop(), g: 0 };
+  // the party is somewhere it matters: a colour somebody owns, if there is one
+  if (s.news.id === 'party') { const owned = [...new Set(BOARD.map((b, i) => (s.owner[i] && !b.transit ? b.g : -1)).filter(g => g >= 0))]; s.news.g = owned.length ? ctx.pick(owned) : ctx.rint(0, 7); }
+  if (s.news.id === 'gift') active(s).forEach(p => { s.pl[p].cash += 50; });
+  log(s, `🗞️ ${headline(s)}`);
+}
 function rentFor(s, i, dice) {
   const b = BOARD[i], h = s.houses[i] || 0;
-  if (b.transit) return b.base * 2 ** (groupIdx(TRANSIT).filter(j => s.owner[j] === s.owner[i]).length - 1);   // 25, 50, 100, 200
-  if (h > 0) return b.base * RENT_X[h];
-  return b.base * (ownsGroup(s, s.owner[i], b.g) ? 2 : 1);
+  if (b.transit) return news(s, 'strike') ? 0 : b.base * 2 ** (groupIdx(TRANSIT).filter(j => s.owner[j] === s.owner[i]).length - 1);   // 25, 50, 100, 200
+  const rent = h > 0 ? b.base * RENT_X[h] : b.base * (ownsGroup(s, s.owner[i], b.g) ? 2 : 1);
+  return news(s, 'rain') ? Math.ceil(rent / 2) : news(s, 'party') && s.news.g === b.g ? 2 * rent : rent;
 }
 function netWorth(s, pid) {
   let w = s.pl[pid].cash;
@@ -114,6 +135,7 @@ function charge(s, ctx, pid, amount, to, why) {
 }
 
 function goJail(s, ctx, pid) {
+  if (news(s, 'police')) { log(s, `🚓 The police are at a picnic: ${ctx.name(pid)} gets away with it`); return; }
   const pl = s.pl[pid];
   pl.pos = JAIL; pl.jail = 1; pl.doubles = 0;
   s.again = false;
@@ -124,7 +146,8 @@ function moveTo(s, ctx, pid, to, collect) {
   const pl = s.pl[pid];
   if (collect && to < pl.pos) {
     const n = to === 0 && !s.card && rule(s, 'start') === 'double' ? 2 * PASS_START : PASS_START;   // a card that sends you there pays what it says
-    pl.cash += n; pl.lap = true; log(s, `${ctx.name(pid)} ${n > PASS_START ? 'landed on' : 'passed'} START: +$${n}`);
+    const more = news(s, 'parade') ? 200 : 0;
+    pl.cash += n + more; pl.lap = true; log(s, `${ctx.name(pid)} ${n > PASS_START ? 'landed on' : 'passed'} START: +$${n + more}`);
   }
   pl.pos = to;
   land(s, ctx, pid);
@@ -144,9 +167,11 @@ function land(s, ctx, pid) {
     if (!s.owner[i]) { s.stage = 'buy'; return; }
     if (s.owner[i] !== pid && s.pl[s.owner[i]].jail && !s.mort[i] && rule(s, 'jail') === 'no') { log(s, `${ctx.name(s.owner[i])} is in Lockup: no rent`); return afterLanding(s); }
     if (s.owner[i] !== pid && !s.mort[i] && !s.pl[s.owner[i]].out) {
+      if (!rentFor(s, i)) { log(s, `🚇 Strike: ${ctx.name(pid)} pays no rent on ${nm(s, i)}`); return afterLanding(s); }
       if (!charge(s, ctx, pid, rentFor(s, i), s.owner[i], 'rent on ' + nm(s, i))) return;
     }
   } else if (b.tax) {
+    if (news(s, 'holiday')) { log(s, `🧾 Tax holiday: ${ctx.name(pid)} pays nothing`); return afterLanding(s); }
     if (!charge(s, ctx, pid, b.tax, null, b.name)) return;
   } else if (i === PARK && s.pot) {
     pl.cash += s.pot; log(s, `🌳 ${ctx.name(pid)} won the City Park pot: +$${s.pot}`); s.pot = 0;
@@ -202,7 +227,7 @@ function bid(s, ctx, pid, m) {
 
 function nextTurn(s, ctx) {
   s.card = null; s.landed = null; s.newSet = null; s.again = false; s.dice = s.dice || null;
-  const n = s.order.length;
+  const n = s.order.length, was = s.turn;
   for (let k = 1; k <= n; k++) {
     const t = (s.turn + k) % n;
     if (!s.pl[s.order[t]].out) { s.turn = t; break; }
@@ -210,6 +235,7 @@ function nextTurn(s, ctx) {
   s.pl[current(s)].doubles = 0;
   s.stage = 'roll';
   s.turnNo++;
+  if (s.turn <= was) print(s, ctx);                    // back at the top of the table: a new round
 }
 
 function bankrupt(s, ctx, pid) {
@@ -263,6 +289,7 @@ function cityPicker(s) {
   return { t: 'choice', cols: undefined, title: 'Pick a city', items: Object.entries(CITIES).map(([id, c]) => ({ label: `${c.icon} ${c.name}`, sub: `${c.streets[15]}, ${c.lines[0]}…`, selected: s.city === id, act: { type: 'city', id } })) };
 }
 
+const editionPicker = (s) => ({ t: 'seg', label: 'Edition', items: Object.entries(EDITIONS).map(([v, e]) => ({ label: e.name, sub: e.sub, selected: s.edition === v, act: { type: 'edition', v } })) });
 function stageText(s, ctx) {
   const p = current(s), name = ctx.name(p);
   if (s.stage === 'roll') return s.pl[p].jail ? `${name} is in Lockup: pay $${JAIL_FINE} or try for doubles` : s.again ? `Doubles! ${name} rolls again` : `${name}’s turn: roll the dice`;
@@ -284,8 +311,9 @@ function act(s, pid, m, ctx) {
     if (s.phase === 'setup') {
       if (!ctx.isHost(pid)) return;
       if (D.set(s, m)) return;
+      if (m.type === 'edition' && Object.prototype.hasOwnProperty.call(EDITIONS, m.v)) s.edition = m.v;
       if (m.type === 'city' && Object.prototype.hasOwnProperty.call(CITIES, m.id)) s.city = m.id;
-      if (m.type === 'begin') { if (s.pids.length < 2) return 'Tycoon Town needs at least 2 players'; s.phase = 'play'; }
+      if (m.type === 'begin') { if (s.pids.length < 2) return 'Street King needs at least 2 players'; s.phase = 'play'; }
       return;
     }
     if (m.type === 'finish') { if (ctx.isHost(pid)) finishByWorth(s); return; }
@@ -374,7 +402,7 @@ function act(s, pid, m, ctx) {
     const i = Number(m.i);
     if (m.type === 'build') {
       if (!canBuild(s, pid, i)) return 'You can’t build there';
-      const cost = GROUPS[BOARD[i].g].house;
+      const cost = houseCost(s, i);
       if (me.cash < cost) return 'Not enough cash';
       me.cash -= cost; s.houses[i] = (s.houses[i] || 0) + 1; (s.undo = s.undo || []).push({ pid, i, cost });
       log(s, `${ctx.name(pid)} built ${s.houses[i] === 5 ? 'a hotel 🏨' : 'a house 🏠'} on ${nm(s, i)}`);
@@ -449,13 +477,13 @@ function act(s, pid, m, ctx) {
 }
 
 module.exports = {
-  id: 'tycoon', mood: 'board', name: 'Tycoon Town', tagline: 'Like Monopoly: buy streets, build, trade, get rich', min: 2, max: 6, about: 'Roll, buy streets, build houses and hotels, and charge rent. Trade with friends on your phone. Bankrupt everyone else to win.', time: '45–90 min', wide: true,
+  id: 'tycoon', mood: 'board', name: 'Street King', tagline: 'Like Monopoly: buy streets, build, trade, get rich', min: 2, max: 6, about: 'Roll, buy streets, build houses and hotels, and charge rent. Trade with friends on your phone. Bankrupt everyone else to win.', time: '45–90 min', wide: true,
 
   create(pids, ctx) {
     const pl = {};
     pids.forEach(p => { pl[p] = { cash: START_CASH, pos: 0, jail: 0, doubles: 0, free: 0, out: false }; });
     return {
-      pids, order: pids, pl, turn: 0, turnNo: 1, stage: 'roll', phase: 'setup', real: true, got: null, city: 'nyc', newSet: null, again: false,
+      pids, order: pids, pl, turn: 0, turnNo: 1, stage: 'roll', phase: 'setup', edition: 'classic', news: null, press: [], real: true, got: null, city: 'nyc', newSet: null, again: false,
       owner: {}, houses: {}, mort: {}, dice: null, landed: null, card: null, debt: null,
       deck: ctx.shuffle(CARDS.map((_, k) => k)), log: ['Game started. Everyone has $' + START_CASH], trades: [], tradeSeq: 0, ui: {}, draft: {}, winner: null,
     };
@@ -487,15 +515,15 @@ module.exports = {
 
   tv(s, ctx) {
     if (s.phase === 'setup') {
-      return { title: 'Tycoon Town', components: [
-        { t: 'big', label: 'Tycoon Town', text: '🏙️ Which city are we buying?', sub: 'Buy streets and transit lines, complete a colour to build houses and hotels, and charge everyone rent.' },
-        cityPicker(s), D.setting(s),
+      return { title: 'Street King', components: [
+        { t: 'big', label: 'Street King', text: '🏙️ Which city are we buying?', sub: 'Buy streets and transit lines, complete a colour to build houses and hotels, and charge everyone rent.' },
+        cityPicker(s), editionPicker(s), D.setting(s),
         { t: 'list', title: 'Players', items: s.pids.map(p => ({ text: `${piece(s, p)} ${ctx.name(p)}`, color: ctx.color(p) })) },
         { t: 'buttons', items: [{ label: `Start in ${CITIES[s.city].name}`, cls: 'primary', act: { type: 'begin' } }] },
       ] };
     }
     if (s.phase === 'over') {
-      return { title: 'Tycoon Town', components: [
+      return { title: 'Street King', components: [
         { t: 'big', label: 'Game over', text: `🏆 ${ctx.name(s.winner)} wins!`, sub: `Net worth $${netWorth(s, s.winner)}`, color: ctx.color(s.winner) },
         standings(s, ctx),
       ] };
@@ -507,25 +535,26 @@ module.exports = {
         [{ t: 'big', label: `Turn ${s.turnNo}`, text: ctx.name(p), color: ctx.color(p) }],
         [s.dice ? { t: 'dice', values: s.dice } : null, { t: 'banner', text: stageText(s, ctx), cls: s.stage === 'debt' ? 'bad' : 'info' }, s.stage === 'auction' ? { t: 'timer', endsAt: s.auction.until } : null].filter(Boolean),
       ] },
+      paper(s),
       s.newSet ? { t: 'banner', cls: 'good', text: `🏗️ ${ctx.name(s.newSet.pid)} owns all of ${setStreets(s, s.newSet.g)} and can start building!` } : null,
       s.card ? { t: 'banner', text: '🃏 ' + s.card.text, cls: 'warn' } : null,
       { t: 'row', children: [[standings(s, ctx)], [{ t: 'list', items: s.log.slice(0, 5).map(x => ({ text: x })) }]] },
       { t: 'buttons', small: true, items: [{ label: 'Finish now (richest wins)', cls: 'ghost', act: { type: 'finish' }, confirm: 'End the game now? The player with the highest net worth wins.' }] },
     ];
-    return { title: 'Tycoon Town', components: [boardComp(s, ctx, center)] };
+    return { title: 'Street King', components: [boardComp(s, ctx, center)] };
   },
 
   phone(s, pid, ctx) {
     if (s.phase === 'setup') {
-      return { title: 'Tycoon Town', components: [{ t: 'big', label: 'Your piece', text: piece(s, pid), sub: 'Look for it on the TV.', color: ctx.color(pid) }]
-        .concat(ctx.isHost(pid) ? [cityPicker(s), D.setting(s), { t: 'buttons', items: [{ label: `Start in ${CITIES[s.city].name}`, cls: 'primary', act: { type: 'begin' } }] }] : [{ t: 'p', text: `Next stop: ${CITIES[s.city].name}. Waiting for the host to start…`, cls: 'muted' }]) };
+      return { title: 'Street King', components: [{ t: 'big', label: 'Your piece', text: piece(s, pid), sub: 'Look for it on the TV.', color: ctx.color(pid) }]
+        .concat(ctx.isHost(pid) ? [cityPicker(s), editionPicker(s), D.setting(s), { t: 'buttons', items: [{ label: `Start in ${CITIES[s.city].name}`, cls: 'primary', act: { type: 'begin' } }] }] : [{ t: 'p', text: `Next stop: ${CITIES[s.city].name}. Waiting for the host to start…`, cls: 'muted' }]) };
     }
     const me = s.pl[pid];
     const header = { t: 'big', label: `${piece(s, pid)} Your cash`, text: '$' + me.cash, sub: me.out ? 'Bankrupt' : `Worth $${netWorth(s, pid)} · on ${nm(s, me.pos)}${me.jail ? ' (in Lockup)' : ''}`, color: ctx.color(pid) };
     if (s.phase === 'over') {
       return { title: 'Game over', components: [{ t: 'big', label: 'Game over', text: s.winner === pid ? 'You win! 🏆' : `${ctx.name(s.winner)} wins`, color: ctx.color(s.winner) }, standings(s, ctx)] };
     }
-    if (me.out) return { title: 'Tycoon Town', components: [{ t: 'big', text: 'Bankrupt 💸', sub: 'Watch the TV and enjoy the chaos.', color: '#a39fc0' }, standings(s, ctx)] };
+    if (me.out) return { title: 'Street King', components: [{ t: 'big', text: 'Bankrupt 💸', sub: 'Watch the TV and enjoy the chaos.', color: '#a39fc0' }, standings(s, ctx)] };
     const myTurn = current(s) === pid;
     const screen = s.ui[pid] || 'main';
     const back = { t: 'buttons', items: [{ label: myTurn ? '← Back (it’s your turn!)' : '← Back', cls: myTurn ? 'primary' : 'ghost', act: { type: 'nav', to: 'main' } }] };
@@ -533,8 +562,8 @@ module.exports = {
     const ub = lastBuild(s, pid), undo = ub ? { t: 'card', color: GROUPS[BOARD[ub.i].g].color, children: [{ t: 'p', text: `Built on ${nm(s, ub.i)}. You can take it back until the next roll or deal.` }, { t: 'buttons', small: true, items: [{ label: `↩ Undo (+$${ub.cost})`, act: { type: 'undo' } }] }] } : null;
 
     if (screen === 'manage') {
-      const tiles = (filter, type, sub) => props.filter(i => filter(i)).map(i => ({ label: propLabel(s, i), sub: sub(i), color: GROUPS[BOARD[i].g].color, act: { type, i }, disabled: type === 'build' && me.cash < GROUPS[BOARD[i].g].house }));
-      const build = tiles(i => canBuild(s, pid, i), 'build', i => `+🏠 $${GROUPS[BOARD[i].g].house} → rent $${BOARD[i].base * RENT_X[(s.houses[i] || 0) + 1]}`);
+      const tiles = (filter, type, sub) => props.filter(i => filter(i)).map(i => ({ label: propLabel(s, i), sub: sub(i), color: GROUPS[BOARD[i].g].color, act: { type, i }, disabled: type === 'build' && me.cash < houseCost(s, i) }));
+      const build = tiles(i => canBuild(s, pid, i), 'build', i => `+🏠 $${houseCost(s, i)} → rent $${BOARD[i].base * RENT_X[(s.houses[i] || 0) + 1]}`);
       const sell = tiles(i => canSell(s, pid, i), 'sell', i => `+$${GROUPS[BOARD[i].g].house / 2}`);
       const mort = tiles(i => canMortgage(s, pid, i), 'mortgage', i => `+$${BOARD[i].price / 2}`);
       const unm = tiles(i => s.mort[i], 'unmortgage', i => `−$${unmortgageCost(i)}`);
@@ -567,7 +596,7 @@ module.exports = {
     }
 
     // main screen
-    const comps = [header];
+    const comps = [header, paper(s)];
     if (s.stage === 'auction') {
       const a = s.auction, b = BOARD[a.i], live = a.in.includes(pid) && a.by !== pid;
       comps.push({ t: 'card', color: GROUPS[b.g].color, children: [
@@ -627,8 +656,8 @@ module.exports = {
       const fresh = s.newSet && s.newSet.pid === pid;
       comps.push({ t: 'card', color: '#2fe07a', children: [
         { t: 'h', text: fresh ? `🎉 You own all of ${setStreets(s, s.newSet.g)}!` : '🏗️ Build', sub: 'Every house pushes the rent up. The fifth becomes a hotel.' },
-        { t: 'choice', items: sites.map(i => ({ label: `${(s.houses[i] || 0) === 4 ? '🏨' : '🏠'} ${nm(s, i)}`, color: GROUPS[BOARD[i].g].color, disabled: me.cash < GROUPS[BOARD[i].g].house,
-          sub: `$${GROUPS[BOARD[i].g].house}: rent $${rentFor(s, i)} → $${BOARD[i].base * RENT_X[(s.houses[i] || 0) + 1]}`, act: { type: 'build', i } })) },
+        { t: 'choice', items: sites.map(i => ({ label: `${(s.houses[i] || 0) === 4 ? '🏨' : '🏠'} ${nm(s, i)}`, color: GROUPS[BOARD[i].g].color, disabled: me.cash < houseCost(s, i),
+          sub: `$${houseCost(s, i)}: rent $${BOARD[i].base * (RENT_X[s.houses[i] || 0] * (s.houses[i] ? 1 : 2))} → $${BOARD[i].base * RENT_X[(s.houses[i] || 0) + 1]}`, act: { type: 'build', i } })) },
       ] });
     } else if (props.some(i => !BOARD[i].transit) && s.stage !== 'debt') {
       const g = [...new Set(props.filter(i => !BOARD[i].transit).map(i => BOARD[i].g))].find(x => !ownsGroup(s, pid, x));
@@ -641,6 +670,7 @@ module.exports = {
     ] });
     comps.push({ t: 'list', title: 'Your streets', items: props.map(i => ({ text: propLabel(s, i) + (s.mort[i] ? ' (mortgaged)' : ''), color: GROUPS[BOARD[i].g].color, sub: s.houses[i] ? (s.houses[i] === 5 ? '🏨 hotel' : '🏠'.repeat(s.houses[i])) : '', right: s.mort[i] ? '—' : 'rent $' + rentFor(s, i) })), empty: 'None yet. Land on a street to buy it.' });
     comps.push({ t: 'list', title: 'Latest', items: s.log.slice(0, 3).map(x => ({ text: x })) });
-    return { title: myTurn ? 'Your turn!' : 'Tycoon Town', components: comps };
+    return { title: myTurn ? 'Your turn!' : 'Street King', components: comps };
   },
 };
+module.exports.test = { EDITIONS, NEWS, BOARD, rentFor, headline };

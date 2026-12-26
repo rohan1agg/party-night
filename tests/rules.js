@@ -1,4 +1,4 @@
-// Rule checks for The Inside Job, Money Printer and Settle Down: whole games with sensible players.
+// Rule checks for The Inside Job, Central Banks and Settle Down: whole games with sensible players.
 const assert = require('assert');
 let T = 2e12, n = 0; const ok = (name) => { n++; console.log('✓ ' + name); };
 const ctx = { isHost: p => p === 'tv', now: () => T, player: id => ({ id }), name: id => id, color: () => '#fff',
@@ -35,7 +35,7 @@ for (const [k, moles] of [[5, 2], [6, 2], [7, 3], [8, 3], [9, 3], [10, 4]]) for 
   assert.equal(s.winner, 'mole'); }
 ok('The Inside Job: roles, secrets, sabotage, the Insider guess and five rejected teams');
 
-// ---- Money Printer
+// ---- Central Banks
 for (const k of [3, 4, 5, 6]) {
   const s = M.create(P(k), ctx); M.action(s, 'tv', { type: 'begin' }, ctx);
   const rounds = s.deck.length, spent = {}; s.pids.forEach(p => { spent[p] = 0; });
@@ -53,27 +53,64 @@ for (const k of [3, 4, 5, 6]) {
 }
 { const s = M.create(P(3), ctx); M.action(s, 'tv', { type: 'begin' }, ctx);
   for (const bad of ['', '-5', '1.5', 'x', 1e13, null]) assert(M.action(s, s.chair, { type: 'bid', values: { bid: bad } }, ctx)); assert.equal(s.phase, 'open'); }
-ok('Money Printer: prices stay secret, sums add up, the biggest printer goes bust');
+ok('Central Banks: prices stay secret, sums add up, the biggest printer goes bust');
 
 // ---- Settle Down
-const KEYS = ['wood', 'clay', 'wool', 'hay', 'rock']; let finished = 0, turns = 0;
+const KEYS = ['wood', 'clay', 'wool', 'hay', 'rock']; let finished = 0, turns = 0, sea = { boats: 0, landed: 0, gold: 0, sailed: 0, raft: 0 };
 const acts = (comps, out = []) => { for (const c of comps || []) { if (!c) continue; if (c.t === 'hexes') c.spots.concat(c.tiles).forEach(x => x.act && out.push(x.act)); else if (c.items) c.items.forEach(x => x && x.act && !x.disabled && out.push(x.act)); if (c.children) acts(c.children.flat(), out); } return out; };
-for (let g = 0; g < 24; g++) {
-  const k = 2 + g % 5, s = S.create(P(k), ctx); S.action(s, 'tv', { type: 'begin' }, ctx);
-  const total = s.map === 'big' ? 24 : 19;
-  assert.equal(s.hexes.length, s.map === 'big' ? 30 : 19); assert.equal(s.docks.length, s.map === 'big' ? 11 : 9); assert(s.hexes.every(h => !h.res === !h.num));
+for (let g = 0; g < 40; g++) {
+  const k = 2 + g % 5, s = S.create(P(k), ctx), isles = g >= 24; if (isles) { S.action(s, 'tv', { type: 'edition', v: 'isles' }, ctx); assert.equal(s.target, 12); } S.action(s, 'tv', { type: 'begin' }, ctx);
+  const total = S.test.MAPS[s.map].bank, G = S.test.geo(s);
+  assert.equal(s.map, isles ? (k > 4 ? 'bigisles' : 'isles') : k > 4 ? 'big' : 'small'); assert.equal(s.hexes.length, { small: 19, big: 30, isles: 38, bigisles: 45 }[s.map]); assert.equal(s.docks.length, G.docks.length); assert(s.hexes.every(h => !h.res === !h.num));
+  G.nodes.forEach(n => assert(new Set(n.h.map(h => G.hexes[h].isle).filter(x => x >= 0)).size <= 1, 'islands never touch')); assert(s.hexes.every((h, i) => !!h.sea === (G.hexes[i].isle < 0) && (h.res !== 'gold' || G.hexes[i].isle > 0)));
   const sane = () => { for (const r of KEYS) { assert.equal(s.bank[r] + s.pids.reduce((a, p) => a + s.hands[p][r], 0), total, 'goods are never made or lost'); assert(s.bank[r] >= 0 && s.pids.every(p => s.hands[p][r] >= 0)); } };
   for (let i = 0; i < 40000 && s.phase !== 'over'; i++) {
-    const p = s.phase === 'place' ? s.queue[0] : s.stage === 'drop' ? Object.keys(s.owe)[0] : s.pids[s.turn], a = acts(S.phone(s, p, ctx).components);
+    const p = s.phase === 'place' ? s.queue[0] : s.stage === 'drop' ? Object.keys(s.owe)[0] : s.stage === 'gold' ? Object.keys(s.pick)[0] : s.pids[s.turn], a = acts(S.phone(s, p, ctx).components);
     if (s.offer) s.pids.forEach(q => { if (q !== p) S.action(s, q, { type: 'answer', yes: Math.random() < 0.5 }, ctx); });
-    const best = a.filter(x => ['build', 'place', 'raccoon', 'deal', 'find'].includes(x.type)), pages = a.filter(x => x.type === 'page' && ['town', 'cabin'].includes(x.id)), end = a.find(x => x.type === 'end');
-    S.action(s, p, best.length ? ctx.pick(best) : pages.length ? pages[0] : end && Math.random() < 0.25 ? end : ctx.pick(a), ctx); sane();
+    const best = a.filter(x => ['build', 'place', 'raccoon', 'deal', 'find', 'gold', 'sail'].includes(x.type)), pages = a.filter(x => x.type === 'page' && (['town', 'cabin'].includes(x.id) || (x.id === 'boat' && Math.random() < 0.1))), end = a.find(x => x.type === 'end');
+    S.action(s, p, best.length ? ctx.pick(best) : pages.length ? pages[pages.length - 1] : a.find(x => x.type === 'bank') || (end && Math.random() < 0.25 ? end : ctx.pick(a)), ctx); sane();   // a swap that's ready is confirmed
+    if (s.stage === 'gold') sea.gold++; if (s.sailed) sea.sailed++; if (s.hexes[s.raccoon].sea) sea.raft++;
   }
   if (s.phase === 'over') { finished++; turns += s.turnNo; assert(S.tv(s, ctx).components[0].children[1][0].sub.match(/\d+/)[0] >= 10); }
+  if (isles) { sea.boats += Object.keys(s.boats).length; sea.landed += Object.values(s.landed).flat().length;
+    for (const e of Object.keys(s.boats)) assert(G.edges[e].land.length < 2 && !(e in s.edges), 'boats keep to the water'); for (const n of Object.keys(s.nodes)) assert(G.nodes[n].isle >= 0, 'nobody lives at sea');
+    for (const p of s.pids) assert.equal(new Set(s.landed[p]).size, s.landed[p].length); } else assert(!Object.keys(s.boats).length);
+  for (const e of Object.keys(s.edges)) assert(G.edges[e].land.length, 'trails need land');
   const own = {}; Object.values(s.nodes).forEach(b => { own[b.p] = own[b.p] || { cabin: 0, town: 0 }; own[b.p][b.kind]++; }); Object.values(own).forEach(o => assert(o.cabin <= 5 && o.town <= 4));
 }
-assert(finished === 24, `only ${finished} of 24 games finished`);
-ok(`Settle Down: ${finished} of 24 whole games won by simple bots (about ${Math.round(turns / finished)} turns), goods always add up`);
+assert(finished === 40, `only ${finished} of 40 games finished`); for (const [what, n] of Object.entries(sea)) assert(n > 0, 'never happened on the islands: ' + what);
+ok(`Settle Down: ${finished} whole games won, 16 of them on the Islands, by simple bots (about ${Math.round(turns / finished)} turns), goods always add up`);
+
+// ---- Settle Down, Islands: each new rule, on a hand-made table
+{ const { geo, longest, points, boatSpots, looseBoats, raccoonSpots, EDITIONS } = S.test, s = S.create(P(3), ctx); s.real = false;
+  S.action(s, 'tv', { type: 'target', v: 8 }, ctx); S.action(s, 'tv', { type: 'edition', v: 'isles' }, ctx); assert.equal(s.target, 10, 'shorter stays shorter'); S.action(s, 'tv', { type: 'edition', v: 'nope' }, ctx); assert.equal(s.edition, 'isles');
+  S.action(s, 'tv', { type: 'begin' }, ctx); const G = geo(s), me = s.pids[0], you = s.pids[1], far = (e) => (n) => (G.edges[e].a === n ? G.edges[e].b : G.edges[e].a);
+  assert(S.phone(s, s.queue[0], ctx).components.find(c => c.t === 'hexes').spots.every(x => G.nodes[x.act.i].isle === 0), 'everyone starts on the main island');
+  s.phase = 'play'; s.stage = 'main'; s.turn = 0; s.queue = []; const rich = () => KEYS.forEach(k => { s.hands[me][k] = 5; });
+  // sail from the main island until a boat reaches a small one
+  const home = G.nodes.findIndex(n => n.isle === 0 && n.e.some(e => G.edges[e].land.length < 2)), seen = { [home]: [] }, line = [home]; let there = null;
+  while (there === null) { const n = line.shift(); for (const e of G.nodes[n].e) { const m = far(e)(n); if (m in seen || G.edges[e].land.length > 1) continue; seen[m] = seen[n].concat(e); if (G.nodes[m].isle > 0 && seen[m].length >= 3) { there = m; break; } line.push(m); } }
+  s.nodes[home] = { p: me, kind: 'cabin' }; const way = seen[there]; rich();
+  assert(S.action(s, me, { type: 'build', what: 'boat', i: way[1] }, ctx) === undefined && !(way[1] in s.boats), 'boats start from home');
+  way.forEach(e => { rich(); assert(boatSpots(s, me).includes(e)); S.action(s, me, { type: 'build', what: 'boat', i: e }, ctx); assert.equal(s.boats[e], me); assert.equal(s.hands[me].wood, 4); assert.equal(s.hands[me].wool, 4); });
+  assert.equal(longest(s, me), way.length); const was = points(s, me); s.trailKing = null; rich();
+  assert.equal(S.action(s, me, { type: 'build', what: 'cabin', i: there }, ctx), undefined); assert(there in s.nodes, 'built'); assert.deepEqual(s.landed[me], [G.nodes[there].isle]); assert.equal(points(s, me), was + 1 + 2);
+  // a trail doesn't carry on from a boat, unless there's a cabin where they meet
+  const t = G.nodes[there].e.find(e => !(e in s.boats)); s.edges[t] = me; assert.equal(longest(s, me), way.length + 1); const cabin = s.nodes[there]; delete s.nodes[there]; assert.equal(longest(s, me), way.length); s.nodes[there] = cabin; delete s.edges[t];
+  // moving: only the loose end, not one built this turn, once
+  delete s.nodes[there]; assert.deepEqual(looseBoats(s, me), []); s.fresh = []; assert.deepEqual(looseBoats(s, me), [way[way.length - 1]]); s.page[me] = 'sail';
+  const last = way[way.length - 1]; S.action(s, me, { type: 'sail', i: way[0] }, ctx); assert.equal(s.lift, null); S.action(s, me, { type: 'sail', i: last }, ctx); assert.equal(s.lift, last); const to = boatSpots(s, me, last)[0], n = Object.keys(s.boats).length;
+  S.action(s, me, { type: 'sail', i: to }, ctx); assert(!(last in s.boats)); assert.equal(s.boats[to], me); assert.equal(Object.keys(s.boats).length, n); assert(S.action(s, me, { type: 'sail', i: to }, ctx), 'once a turn');
+  // the raccoon goes to sea only beside boats, blocks them and robs their owner
+  s.boats = { [way[0]]: you }; const wet = G.edges[way[0]].h.find(h => s.hexes[h].sea), dry = s.hexes.findIndex((h, i) => h.sea && !G.hexes[i].e.includes(way[0])); assert(raccoonSpots(s).includes(wet) && !raccoonSpots(s).includes(dry));
+  s.stage = 'raccoon'; s.dice = [3, 4]; assert(S.action(s, me, { type: 'raccoon', i: dry }, ctx)); KEYS.forEach(k => { s.hands[you][k] = 0; }); s.hands[you].hay = 1; const hay = s.hands[me].hay;
+  S.action(s, me, { type: 'raccoon', i: wet }, ctx); assert.equal(s.hands[you].hay, 0); assert.equal(s.hands[me].hay, hay + 1); assert(!boatSpots(s, me).some(e => G.hexes[wet].e.includes(e)));
+  // treasure: a town picks two, and the turn waits for it
+  const chest = s.hexes.findIndex(h => h.res === 'gold'); s.hexes.forEach(h => { h.num = 0; }); s.hexes[chest].num = 5; s.nodes = { [G.hexes[chest].n[0]]: { p: you, kind: 'town' } }; s.stage = 'roll'; const dice = Object.assign({}, ctx, { rint: () => 2 }); s.hexes[chest].num = 4;
+  S.action(s, me, { type: 'roll' }, dice); assert.equal(s.stage, 'gold'); assert.deepEqual(s.pick, { [you]: 2 }); S.action(s, me, { type: 'gold', res: 'rock' }, ctx); S.action(s, me, { type: 'end' }, ctx); assert.equal(s.stage, 'gold'); s.bank.clay = 0; s.bank.rock = 9; s.bank.wool = 9;
+  assert(S.action(s, you, { type: 'gold', res: 'clay' }, ctx), 'the bank is out'); S.action(s, you, { type: 'gold', res: 'rock' }, ctx); S.action(s, you, { type: 'gold', res: 'wool' }, ctx); assert.equal(s.stage, 'main'); assert.equal(s.hands[you].rock + s.hands[you].wool, 2);
+  s.stage = 'gold'; s.pick = { [you]: 1 }; S.remove(s, you, ctx); assert.equal(s.stage, 'main', 'nobody waits for someone who left'); assert.equal(Object.keys(EDITIONS)[0], 'valley'); }
+ok('Settle Down, Islands: boats, new shores, treasure, moving a boat and the raccoon’s raft');
 
 // ---- Settle Down: a tap only marks a spot, and the raccoon can't stay put
 { const s = S.create(P(3), ctx); S.action(s, 'tv', { type: 'begin' }, ctx);
@@ -106,20 +143,25 @@ ok('Lineup: the TV and other phones never learn about an unplayed card');
   assert(!W.action(s, 'p0', { type: 'path', path: [0, 1, 2] }, ctx)); assert.deepEqual(s.words.p0, ['cat']); assert(W.action(s, 'p0', { type: 'path', path: [0, 1, 2] }, ctx)); assert(W.action(s, 'p0', { type: 'path', path: [0, 1] }, ctx)); }
 ok('Letter Hunt: swipes become words, impossible ones don’t');
 
-// ---- Tycoon Town: undo a build, until something depends on it
+// ---- Street King: undo a build, until something depends on it
 { const Y = require('../bundle/games/tycoon'), s = Y.create(P(2), ctx); Y.action(s, 'tv', { type: 'begin' }, ctx); s.stage = 'end';
   s.owner = { 1: 'p0', 2: 'p0' }; const cash = s.pl.p0.cash;
   assert(!Y.action(s, 'p0', { type: 'build', i: 1 }, ctx)); assert(!Y.action(s, 'p0', { type: 'build', i: 2 }, ctx)); assert.equal(s.pl.p0.cash, cash - 100);
   Y.action(s, 'p0', { type: 'nav', to: 'manage' }, ctx); assert(JSON.stringify(Y.phone(s, 'p0', ctx)).includes('Undo')); assert(!JSON.stringify(Y.phone(s, 'p1', ctx)).includes('Undo')); assert(Y.action(s, 'p1', { type: 'undo' }, ctx));
   Y.action(s, 'p0', { type: 'undo' }, ctx); Y.action(s, 'p0', { type: 'undo' }, ctx); assert.equal(s.pl.p0.cash, cash); assert.equal((s.houses[1] || 0) + (s.houses[2] || 0), 0); assert(Y.action(s, 'p0', { type: 'undo' }, ctx));
   Y.action(s, 'p0', { type: 'build', i: 1 }, ctx); Y.action(s, 'p0', { type: 'endturn' }, ctx); assert(Y.action(s, 'p0', { type: 'undo' }, ctx), 'too late after the turn'); assert.equal(s.houses[1], 1); }
-ok('Tycoon Town: builds can be undone, but not once play has moved on');
+ok('Street King: builds can be undone, but not once play has moved on');
 
 // ---- a rulebook for every game, and a picture for every street
 { const { GAME_FILES } = require('../bundle/engine'), fs = require('fs'), path = require('path'), pub = path.join(__dirname, '..', 'bundle', 'public');
   const books = JSON.parse(fs.readFileSync(path.join(pub, 'rules.json'), 'utf8')), ids = GAME_FILES.map(f => require('../bundle/games/' + f));
   assert.deepEqual(Object.keys(books).sort(), ids.map(G => G.id).sort());
   for (const G of ids) { const b = books[G.id]; assert(b.goal && b.need.length && b.setup.length && b.turn.length && (b.win || ['sips', 'dicecup', 'cardtable'].includes(G.id)), G.id); assert(b.need[0].includes(G.min === G.max ? `Exactly ${G.min} players` : `${G.min} to ${G.max} players`) || (G.id === 'agenda' && b.need[0].includes('3 to 16')), `${G.id}: player count in the rulebook`); }
+  for (const G of ids) { const b = books[G.id], tool = ['dicecup', 'cardtable'].includes(G.id); assert(!b.brief && b.what.length >= 1 && b.what.length <= 3 && b.what.join(' ').length > 90, `${G.id}: says what the game is`); assert(tool || b.example.length >= 3, `${G.id}: an example`); for (const m of b.more || []) assert(m.title && m.list.length, G.id); for (const t of b.tables || []) assert(t.title && t.rows.every(r => r.length === 2 && r.every(x => x)), `${G.id}: ${t.title}`); }
+  // a game with editions has a tab for each, and only the extension's own tab talks about it
+  for (const G of ids) { const E = G.test && G.test.EDITIONS, tabs = books[G.id].editions || []; assert.deepEqual(tabs.map(t => [t.id, t.name]), Object.entries(E || {}).map(([k, e]) => [k, e.name]), `${G.id}: a tab for every edition`);
+    for (const t of tabs) for (const [k, l] of Object.entries(t.swap || {})) for (const [from] of l) assert(books[G.id][k].includes(from), `${G.id}: ${from}`);
+    if (tabs.length) { const { editions, ...main } = books[G.id]; for (const t of tabs.slice(1)) assert(t.news.rows.length && !JSON.stringify(main).includes(t.name), `${G.id}: ${t.name} only on its own tab`); } }
   const mk = () => ({ kids: [], at: {}, setAttribute(k, v) { this.at[k] = v; }, appendChild(e) { this.kids.push(e); e.parentNode = this; return e; }, insertBefore(e) { return this.appendChild(e); } });
   const win = {}; new Function('window', 'document', fs.readFileSync(path.join(pub, 'streets.js'), 'utf8'))(win, { createElementNS: mk });
   const all = new Set(); let pics = 0;
@@ -158,7 +200,7 @@ const items = (comps, out = []) => { for (const c of comps || []) { if (!c) cont
 const count = (s) => Object.values(s.hands).flat().length;
 { const G = require('../bundle/games/tw28'), { legal, best } = G.test; let hands = 0, opened = 0;
   for (let g = 0; g < 25; g++) {
-    const s = G.create(P(4), ctx); G.action(s, 'tv', { type: 'real', v: false }, ctx); G.action(s, 'tv', { type: 'begin' }, ctx); let last = null;
+    const s = G.create(P(4), ctx); G.action(s, 'tv', { type: 'begin' }, ctx); let last = null;
     for (let i = 0; i < 90000 && s.phase !== 'over'; i++) {
       T += 700; G.tick(s, ctx); if (s.phase === 'done' && last !== s.result) { last = s.result; hands++; opened += s.open; assert.equal(s.took[0] + s.took[1], 28); assert.equal(last.ok, last.got >= s.bid); }
       if (s.phase === 'play' && !s.hold) { const p = s.pids[s.turn]; assert(legal(s, p).length || JSON.stringify(G.phone(s, p, ctx)).includes('Show the trump'), 'someone can always play');
@@ -181,8 +223,8 @@ ok('28: always a legal card, every hand adds up to 28, the trump stays secret un
   assert(ids(at([], [h(11, 'p1')], ['2S', 'KD']), '2S').includes('break:11')); assert(!ids(at([], [h(11, 'p1', true)], ['2S', 'KD']), '2S').includes('break:11')); assert(!ids(at([], [h(11, 'p0')], ['2S', 'KD', 'JH']), '2S').includes('break:11'), 'not your own');
   assert.deepEqual(ids(at([], [h(11, 'p0')], ['JS', '2D']), 'JS'), ['take:'], 'the last jack has to pick up your own house'); assert(ids(at([], [h(11, 'p2')], ['JS', '2D']), 'JS').includes('house:11:'), 'your partner’s house needs no second jack');
   for (let g = 0; g < 40; g++) {
-    const s = G.create(P(4), ctx); G.action(s, 'tv', { type: 'real', v: false }, ctx); G.action(s, 'tv', { type: 'begin' }, ctx); let last = null;
-    for (let i = 0; i < 6000 && s.phase !== 'over'; i++) {
+    const s = G.create(P(4), ctx); G.action(s, 'tv', { type: 'begin' }, ctx); let last = null;
+    for (let i = 0; i < 30000 && s.phase !== 'over'; i++) {
       const p = s.phase === 'done' ? 'p0' : s.pids[s.turn]; if (s.phase === 'play') { assert(s.hands[p].some(c => moves(s, p, c).length), 'someone can always play');
         assert.equal(count(s) + s.loose.length + s.houses.reduce((a, x) => a + x.cards.length, 0) + s.got.flat().length, 52); s.houses.forEach(x => x.own.forEach(q => assert(s.hands[q].some(c => ['9', '10', 'J', 'Q', 'K'].indexOf(c.slice(0, -1)) + 9 === x.v), 'an owner can still pick it up'))); }
       const a = items(G.phone(s, p, ctx).components), d = a.filter(x => x.type === 'do'), m = d.length ? ctx.pick(d) : ctx.pick(a); if (m.type === 'do') { const k = m.move.split(':')[0]; kinds[k] = (kinds[k] || 0) + 1; } assert(!G.action(s, p, m, ctx));
@@ -192,13 +234,13 @@ ok('28: always a legal card, every hand adds up to 28, the trump stays secret un
   }
   assert(deals >= 40 && ['take', 'house', 'break', 'drop'].every(k => kinds[k])); }
 ok('Seep: picking up, building, breaking; owners can always pick up; every deal is worth 100');
-for (const real of [true, false]) { const G = require('../bundle/games/bluff'); let done = 0;
+{ const G = require('../bundle/games/bluff'); let done = 0;
   for (let g = 0; g < 40; g++) {
-    const s = G.create(P(ctx.rint(3, 8)), ctx); G.action(s, 'tv', { type: 'real', v: real }, ctx); G.action(s, 'tv', { type: 'begin' }, ctx); const all = 52 * s.decks;
+    const s = G.create(P(ctx.rint(3, 8)), ctx); G.action(s, 'tv', { type: 'begin' }, ctx); const all = 52 * s.decks;
     for (let i = 0; i < 40000 && s.phase === 'play'; i++) {
       T += 600; G.tick(s, ctx); if (s.phase !== 'play') break;
-      if (!s.show) assert.equal((real ? Object.values(s.count).reduce((a, b) => a + b, 0) : count(s)) + s.pile.reduce((a, x) => a + x.n, 0) + s.out, all, 'no card gets lost');
-      if (!real && s.pile.length && !s.show) assert(!JSON.stringify(G.tv(s, ctx)).match(/[♠♥♦♣]/), 'the TV never shows a hidden card');
+      if (!s.show) assert.equal(count(s) + s.pile.reduce((a, x) => a + x.n, 0) + s.out, all, 'no card gets lost');
+      if (s.pile.length && !s.show) assert(!JSON.stringify(G.tv(s, ctx)).match(/[♠♥♦♣]/), 'the TV never shows a hidden card');
       const p = ctx.pick(s.pids), a = items(G.phone(s, p, ctx).components).filter(x => x.type !== 'call' || Math.random() < 0.04); if (a.length) G.action(s, p, ctx.pick(a), ctx);
     }
     done += s.phase === 'over';
@@ -213,6 +255,18 @@ ok('Bluff: no card gets lost, the pile stays secret, games end');
   for (const junk of [null, 'x', [null, 1, {}, { g: 'nope', at: 1, n: 1, ms: 1e9, done: true }]]) assert.deepEqual(R.suggest(games, junk, 5, now), []);
   const s = R.suggest(games, [play('spy', 100), play('heist', 90), play('spy', 80)], 6, now); assert.equal(games.find(G => G.id === s[0].id).mood, 'bluff'); assert(s.every(x => x.why && x.id !== 'sips'));
   assert(s.every(x => { const G = games.find(g => g.id === x.id); return 6 >= G.min && 6 <= G.max; }), 'only games that fit the group');
-  assert.notEqual(R.suggest(games, [play('ludo', 0.1, 3)], 3, now)[0].id, 'ludo', 'not the one just played'); }
-ok('suggestions fit the group, skip the last game and never push drinking');
+  assert.notEqual(R.suggest(games, [play('ludo', 0.1, 3)], 3, now)[0].id, 'ludo', 'not the one just played');
+  // the host and the people in the room together
+  const by = (p, ...a) => Object.assign(play(...a), { p }), top = (plays, here) => R.suggest(games, plays, here.length, now, here), mood = (id) => games.find(G => G.id === id).mood;
+  const night = [by(['a', 'b', 'c'], 'tycoon', 300), by(['a', 'b', 'c'], 'ludo', 290), by(['a', 'b', 'c'], 'tycoon', 280)], other = [1, 2, 3, 4, 5].map(k => by(['x', 'y', 'z'], 'spy', 200 + k));
+  assert.equal(mood(top(night.concat(other), ['a', 'b', 'c'])[0].id), 'board', 'this group likes board games'); assert.equal(mood(top(night.concat(other), ['x', 'y', 'z'])[0].id), 'bluff');
+  assert.equal(mood(top(night.concat(other), ['q', 'r', 's'])[0].id), 'bluff', 'strangers: what the host plays'); assert.deepEqual(top(night.concat(other), ['q', 'r', 's']), R.suggest(games, night.concat(other), 3, now));
+  const g = top(night.concat(other), ['a', 'b', 'c']); assert(/of you have played|group plays/.test(g.find(x => x.id === 'tycoon').why)); const sp = g.find(x => x.id === 'spy'); assert(!sp || sp.why === 'New to this group');
+  // one keen player doesn't outvote the others
+  const keen = [1, 2, 3, 4, 5, 6, 7, 8].map(k => by(['a', 'q'], 'words', 300 + k)), rest = ['b', 'c', 'd'].flatMap((p, i) => [by([p, 'w'], 'tycoon', 310 + i), by([p, 'w'], 'settle', 320 + i)]);
+  assert.equal(mood(top(keen.concat(rest), ['a', 'b', 'c', 'd'])[0].id), 'board');
+  // drinking only comes up if someone here has done it
+  const sip = night.concat([1, 2, 3].map(k => by(['x', 'y', 'z'], 'sips', 100 + k))); assert(!top(sip, ['a', 'b', 'c']).some(x => x.id === 'sips')); assert(top(sip, ['x', 'y', 'z']).some(x => x.id === 'sips'));
+  assert.deepEqual(top([Object.assign(play('spy', 9), { p: 'junk' })], ['a']), R.suggest(games, [play('spy', 9)], 1, now)); }
+ok('suggestions fit the host and the players here together, skip the last game and never push drinking');
 console.log(`\n${n} checks passed`);

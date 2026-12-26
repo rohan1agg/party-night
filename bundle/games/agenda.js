@@ -1,4 +1,5 @@
 // Secret Agenda: everyone has a hidden mission. Pull it off without getting spotted.
+const N = require('../num'); const MINS = N.R(3, 180, { stops: [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180], unit: 'min' });
 const MISSIONS = [
   'Get someone to say “banana”', 'Get someone to say your name', 'Get someone to ask you what time it is',
   'Get someone to high-five you', 'Make someone laugh out loud', 'Get someone to stand up',
@@ -37,7 +38,7 @@ module.exports = {
 
   action(s, pid, m, ctx) {
     if (m.type === 'start' && s.phase === 'intro') { s.phase = 'play'; s.ends = ctx.now() + s.minutes * 60000; return; }
-    if (m.type === 'minutes' && s.phase === 'intro') { s.minutes = Math.max(3, Math.min(60, s.minutes + m.delta)); return; }
+    if (m.type === 'minutes' && s.phase === 'intro') { s.minutes = N.fit(m.v !== undefined ? m.v : s.minutes + m.delta, MINS) || s.minutes; return; }   // delta: choices kept by older versions
     if (m.type === 'extend' && s.phase === 'play') { s.ends += 5 * 60000; return; }
     if (m.type === 'again' && s.phase === 'over') { Object.assign(s, module.exports.create(s.pids, ctx), { minutes: s.minutes }); return; }
     if (pid === 'tv' || s.phase !== 'play') return;
@@ -93,11 +94,8 @@ module.exports = {
           { text: 'Complete your mission', right: `+${COMPLETE}` }, { text: 'Catch someone (guess their mission)', right: `+${CATCH}` },
           { text: 'Get caught', right: `${CAUGHT}` }, { text: 'Wrong accusation', right: `${WRONG}` }, { text: 'Swap a mission you hate', right: '-1' },
         ] },
-        { t: 'buttons', items: [
-          { label: '− 1 min', act: { type: 'minutes', delta: -1 } },
-          { label: `Start: ${s.minutes} minutes`, cls: 'primary', act: { type: 'start' } },
-          { label: '+ 1 min', act: { type: 'minutes', delta: 1 } },
-        ] },
+        { t: 'card', children: [N.num('How long', s.minutes, MINS, { type: 'minutes' })] },
+        { t: 'buttons', items: [{ label: 'Start', cls: 'primary', act: { type: 'start' } }] },
         { t: 'p', text: 'Tip: play this while you do something else: eat, chat, or play another game!', cls: 'muted' },
       ] };
     }

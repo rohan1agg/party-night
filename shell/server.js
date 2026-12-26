@@ -3,8 +3,11 @@
 // and relays messages between the phones and the game engine, which runs inside the TV window
 // (the bundle is pure front-end code: engine, games and pages).
 //
-//   phone ──POST /api──▶ shell ──"action" event──▶ TV window (engine)
-//   phone ◀──SSE view── shell ◀──POST /host views── TV window (engine)
+//   phone ◀──WebSocket──▶ shell ◀──WebSocket──▶ TV window (engine)
+//   phone ◀─────────── WebRTC ───────────────▶ TV window (engine)      once the shell has introduced them
+//
+// Taps and screens go down both lines and the first to arrive counts, so a stuck line never holds a player up.
+// The older way (POST /api, POST /host and event streams at /events) still works, for games from before this.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +16,7 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const Bundle = require('./bundle');
 const { packModules } = require('./pack');
+const WS = require('./ws'), Meet = require('./meet');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DEV = process.env.PN_DEV === '1';              // allows ?id=Name test players; never use at a real party
@@ -250,8 +254,9 @@ function info() {
 const conns = new Set();                             // {who, res, tv: bool}
 let engineConn = null;                               // the TV window that runs the engine
 const views = new Map();                             // who -> latest view JSON from the engine
+const seqs = new Map();                              // who -> its number, [run, n]
 let clockSkew = 0;                                   // engine clock minus ours (a paired TV may differ)
-const pending = new Map();                           // action id -> {res, timer}
+const pending = new Map();                           // action id -> {reply, timer}
 let seq = 0;
 
 const WAITING = JSON.stringify({ title: 'Waiting for the TV', components: [
@@ -262,12 +267,16 @@ const pairingView = (code) => JSON.stringify({ title: 'Pair this screen', compon
     sub: 'On the host’s computer or phone, type this code into the box that just appeared (or 📺 Cast to TV). Nothing to type here.' },
 ] });
 
-function write(c, event, data) { c.res.write(event ? `event: ${event}\ndata: ${data}\n\n` : `data: ${data}\n\n`); }
+function write(c, event, data) {
+  if (c.ws) return c.ws.send(`{"e":"${event || 'view'}","d":${data}}`);
+  c.res.write(event ? `event: ${event}\ndata: ${data}\n\n` : `data: ${data}\n\n`);
+}
 function pushView(c) {
   const body = c.who === '?tv' ? pairingView(c.pairCode) : (engineConn && views.get(c.who)) || WAITING;
   if (body === c.last) return;
   c.last = body;
-  write(c, null, `{"now":${Date.now() + clockSkew},"view":${body}}`);
+  const q = body === WAITING ? undefined : seqs.get(c.who);                         // which screen is newer, when it also comes directly
+  write(c, null, `{"now":${Date.now() + clockSkew},${q ? `"q":${JSON.stringify(q)},` : ''}"view":${body}}`);
 }
 function toEngine(event, data) { if (engineConn) write(engineConn, event, JSON.stringify(data)); }
 const onlineIds = () => [...new Set([...conns].filter(c => !c.tv && c.who[0] !== '?').map(c => c.who))];
@@ -282,14 +291,34 @@ function refreshPacks() {
   packsAt = Date.now();
   Bundle.checkForPacks(log).then(p => { if (p) sendPacks(); }).catch(e => { if (!/fetch failed|HTTP 404/.test(e.message)) log(`Content packs not refreshed: ${e.message}`); });
 }
+const replaced = new Set();                          // screens that slept and were taken over from, until they find out
 function makeEngine(c) {
-  engineConn = c; c.last = null;
+  engineConn = c; c.last = null; c.id = crypto.randomBytes(8).toString('hex'); c.missed = 0; c.heard = false;
   views.clear();
-  write(c, 'hello', JSON.stringify({ role: 'engine', info: info(), online: onlineIds(), now: Date.now() }));
+  write(c, 'hello', JSON.stringify({ role: 'engine', id: c.id, info: info(), online: onlineIds(), now: Date.now() }));
   log('The TV screen is running the games.');
+  for (const p of conns) introduce(p);
 }
+// invite a phone to link up directly with the TV window running the games
+function introduce(p) { if (engineConn && engineConn.rtc && p.rtc && !p.tv) write(p, 'meet', JSON.stringify({ tv: engineConn.id })); }
 
-setInterval(() => { for (const c of conns) c.res.write(': ping\n\n'); }, 15000);
+// Browsers put hidden tabs to sleep (a closed tab group, say). A sleeping tab stays connected but the games stop,
+// so when another screen on this computer is open, ask the one running the games if it's awake. Three questions
+// without an answer and the other one takes over. The games are saved in the browser, so it carries on from there.
+const ASK_MS = 2000, ASKS = 3;
+function askEngine() {
+  const c = engineConn; if (!c || (c.heard && !c.answers)) return;                  // games from before this check can't answer it
+  const next = [...conns].find(x => x.who === 'tv' && x !== c && x.local && !x.asleep);
+  if (!next) { c.missed = 0; return; }
+  if (c.missed >= ASKS) {
+    c.asleep = true; replaced.add(c.id); log('The screen running the games is asleep: another one on this computer takes over.');
+    write(c, 'hello', JSON.stringify({ role: 'mirror' })); makeEngine(next); return;
+  }
+  c.missed++; write(c, 'awake', '1');
+}
+setInterval(askEngine, ASK_MS);
+
+setInterval(() => { for (const c of conns) if (c.res) c.res.write(': ping\n\n'); }, 15000);
 
 // ---------- http ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ogg': 'audio/ogg', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json' };
@@ -312,6 +341,108 @@ function readBody(req, limit, done) {
   req.on('end', () => { let v = null; try { v = JSON.parse(body); } catch (e) { /* bad json */ } done(v); });
 }
 
+// someone connected, either way → what to do when they leave
+function arrive(c, code) {
+  conns.add(c);
+  if (c.who === 'tv') {
+    write(c, 'tvkey', JSON.stringify({ k: TV_KEY }));
+    if (!engineConn) makeEngine(c);
+    else { write(c, 'hello', JSON.stringify({ role: 'mirror' })); pushView(c); }
+  } else if (c.who === '?tv') {
+    c.pairCode = newPairCode(conns);
+    pushView(c); sendInfo();
+  } else {
+    toEngine('arrive', { who: c.who, s: String(code || '').slice(0, 8) });
+    toEngine('online', onlineIds());
+    pushView(c); introduce(c);
+  }
+  return () => {
+    if (!conns.delete(c)) return;
+    if (c === engineConn) {
+      engineConn = null; views.clear();
+      const next = [...conns].find(x => x.who === 'tv');
+      if (next) makeEngine(next);
+      else { log('The TV screen closed: the game is paused until it reopens.'); for (const x of conns) pushView(x); }
+    } else if (c.who === '?tv') sendInfo();
+    else if (!c.tv) toEngine('online', onlineIds());
+  };
+}
+// screens and answers from the TV window
+function fromEngine(b) {
+  engineConn.missed = 0; engineConn.heard = true;
+  if (typeof b.now === 'number') clockSkew = b.now - Date.now();
+  if (b.views && typeof b.views === 'object') {
+    const q = Array.isArray(b.q) && /^[0-9a-f]{8}$/.test(b.q[0]) && Number.isInteger(b.q[1]) ? [b.q[0], b.q[1]] : undefined;
+    for (const [who, v] of Object.entries(b.views)) {
+      if (who !== 'tv' && !/^p[_a-zA-Z0-9]{1,24}$/.test(who)) continue;
+      views.set(who, JSON.stringify(v)); seqs.set(who, q);
+    }
+    for (const c of conns) if (c !== engineConn && b.views[c.who] !== undefined) pushView(c);
+  }
+  for (const [id, err] of Object.entries(b.replies || {})) {
+    const p = pending.get(Number(id));
+    if (p) { clearTimeout(p.timer); pending.delete(Number(id)); p.reply({ ok: !err, error: err || null }); }
+  }
+  if (typeof b.session === 'string' && /^[A-Z]{4}$/.test(b.session) && b.session !== session) { session = b.session; makeQR(); }
+  if (b.cmd === 'addrMode' && !process.env.PUBLIC_URL && !ON_PHONE && !NAME_ONLY) { addrMode = addrMode === 'ip' ? 'name' : 'ip'; refreshAddress(true); }
+  if (b.cmd === 'hello') sendInfo();
+  if (b.cmd === 'packs') refreshPacks();
+}
+// a tap from a phone: ask the TV window, and pass on its answer
+function tap(who, msg, once, reply) {
+  if (!engineConn) return reply({ ok: false, lost: true, error: 'The TV screen isn’t open. Ask the host to open it.' });
+  delete msg.k;
+  const id = ++seq;
+  pending.set(id, { reply, timer: setTimeout(() => { pending.delete(id); reply({ ok: false, lost: true, error: 'The TV didn’t answer. Try again.' }); }, 8000) });
+  toEngine('action', { id, who, msg, once });
+}
+
+// ---------- WebSocket: one open line per screen ----------
+const MAX_LINES = 200, PAGE_RE = /^[0-9a-f]{16}$/;
+let lines = 0;
+function onUpgrade(req, socket, head) {
+  socket.on('error', () => {});
+  if (new URL(req.url, 'http://x').pathname !== '/ws' || lines >= MAX_LINES) return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+  const ws = WS.accept(req, socket, head); if (!ws) return;
+  lines++;
+  let c = null, gone = null;
+  const late = setTimeout(() => ws.close(), 10000);                                // connected but never said who it is
+  ws.onclose = () => { lines--; clearTimeout(late); if (gone) gone(); };
+  ws.onmessage = (raw) => {
+    let m = null; try { m = JSON.parse(raw); } catch (e) { /* bad json */ }
+    if (!m || typeof m !== 'object') return ws.close();
+    if (!c) {
+      if (m.e !== 'hi') return ws.close();
+      const wantsTv = m.tv === true, who = wantsTv ? (m.k === TV_KEY || isLocalTv(req) ? 'tv' : '?tv') : idForKey(m.k);
+      if (!who || (who === 'tv' && !wantsTv) || (who === '?tv' && [...conns].filter(x => x.who === '?tv').length >= MAX_WAITING_SCREENS)) return ws.close();
+      clearTimeout(late); ws.max = wantsTv ? 8e6 : 20000;
+      c = { who, ws, tv: wantsTv, last: null, local: wantsTv && isLocalTv(req), rtc: m.rtc === true, line: rnd(8), page: PAGE_RE.test(m.page) ? m.page : null, from: req.socket.remoteAddress, to: req.socket.localAddress };
+      gone = arrive(c, m.s); return;
+    }
+    if (m.e === 'host') {
+      if (c !== engineConn || !m.d || typeof m.d !== 'object') return;
+      c.answers = true; return fromEngine(m.d);
+    }
+    // an action game's stick: passed on as it is and never answered. The phone's direct line is the quick way.
+    if (m.e === 'in' && !c.tv) {
+      const t = Date.now(); if (t - (c.inAt || 0) > 1000) { c.inAt = t; c.ins = 0; }
+      if (typeof m.d === 'string' && m.d.length <= 120 && ++c.ins <= 80) toEngine('in', { who: c.who, d: m.d });
+      return;
+    }
+    if (m.e === 'act' && !c.tv) {
+      const msg = clean(m.msg), n = Number(m.n), answer = (r) => write(c, 'ans', JSON.stringify({ n, ok: r.ok, lost: r.lost, error: r.error }));
+      if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string' || !Number.isInteger(n)) return;
+      return tap(c.who, msg, c.page ? `${c.page}:${n}` : undefined, answer);
+    }
+    if (m.e === 'rtc' && Meet.dataOnly(m.sdp)) {
+      // the laptop's own address, as the phone reached it; for a phone page on this same computer, its Wi-Fi address
+      const here = (a) => { const ip = Meet.v4(a); return ip && !ip.startsWith('127.') ? ip : NET && NET.address; };
+      if (!c.tv && engineConn && m.tv === engineConn.id) toEngine('rtc', { who: c.who, line: c.line, page: c.page, sdp: Meet.local(m.sdp, here(c.from)) });
+      else if (c === engineConn) { const p = [...conns].find(x => x.line === m.line && !x.tv); if (p) write(p, 'rtc', JSON.stringify({ tv: c.id, sdp: Meet.local(m.sdp, here(p.to)) })); }
+    }
+  };
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
 
@@ -326,30 +457,8 @@ const server = http.createServer((req, res) => {
     if (who === '?tv' && [...conns].filter(x => x.who === '?tv').length >= MAX_WAITING_SCREENS) { head(res, 429, 'text/plain'); return res.end('Too many screens waiting'); }
     head(res, 200, 'text/event-stream', { 'Cache-Control': 'no-store', Connection: 'keep-alive' });
     res.write('retry: 1000\n\n');
-    const c = { who, res, tv: wantsTv, last: null };
-    conns.add(c);
-    if (who === 'tv') {
-      write(c, 'tvkey', JSON.stringify({ k: TV_KEY }));
-      if (!engineConn) makeEngine(c);
-      else { write(c, 'hello', JSON.stringify({ role: 'mirror' })); pushView(c); }
-    } else if (who === '?tv') {
-      c.pairCode = newPairCode(conns);
-      pushView(c); sendInfo();
-    } else {
-      toEngine('arrive', { who, s: String(url.searchParams.get('s') || '').slice(0, 8) });
-      toEngine('online', onlineIds());
-      pushView(c);
-    }
-    req.on('close', () => {
-      conns.delete(c);
-      if (c === engineConn) {
-        engineConn = null; views.clear();
-        const next = [...conns].find(x => x.who === 'tv');
-        if (next) makeEngine(next);
-        else { log('The TV screen closed: the game is paused until it reopens.'); for (const x of conns) pushView(x); }
-      } else if (c.who === '?tv') sendInfo();
-      else if (!c.tv) toEngine('online', onlineIds());
-    });
+    const gone = arrive({ who, res, tv: wantsTv, last: null, local: wantsTv && isLocalTv(req) }, url.searchParams.get('s'));
+    req.on('close', gone);
     return;
   }
 
@@ -358,22 +467,9 @@ const server = http.createServer((req, res) => {
     if (req.headers['x-pn-key'] !== TV_KEY || !engineConn) return json(res, { ok: false, error: 'Not the TV' });
     return readBody(req, 8e6, (b) => {
       if (!b || typeof b !== 'object') return json(res, { ok: false });
-      if (typeof b.now === 'number') clockSkew = b.now - Date.now();
-      if (b.views && typeof b.views === 'object') {
-        for (const [who, v] of Object.entries(b.views)) {
-          if (who !== 'tv' && !/^p[_a-zA-Z0-9]{1,24}$/.test(who)) continue;
-          views.set(who, JSON.stringify(v));
-        }
-        for (const c of conns) if (c !== engineConn && b.views[c.who] !== undefined) pushView(c);
-      }
-      for (const [id, err] of Object.entries(b.replies || {})) {
-        const p = pending.get(Number(id));
-        if (p) { clearTimeout(p.timer); pending.delete(Number(id)); json(p.res, { ok: !err, error: err || null }); }
-      }
-      if (typeof b.session === 'string' && /^[A-Z]{4}$/.test(b.session) && b.session !== session) { session = b.session; makeQR(); }
-      if (b.cmd === 'addrMode' && !process.env.PUBLIC_URL && !ON_PHONE && !NAME_ONLY) { addrMode = addrMode === 'ip' ? 'name' : 'ip'; refreshAddress(true); }
-      if (b.cmd === 'hello') sendInfo();
-      if (b.cmd === 'packs') refreshPacks();
+      if (b.id !== undefined && (!engineConn || b.id !== engineConn.id)) return json(res, { ok: false, moved: replaced.has(b.id) });
+      if (b.id !== undefined) engineConn.answers = true;
+      fromEngine(b);
       json(res, { ok: true });
     });
   }
@@ -402,11 +498,7 @@ const server = http.createServer((req, res) => {
       if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return json(res, { ok: false, error: 'Bad request' });
       const who = idForKey(msg.k);
       if (!who) return json(res, { ok: false, error: 'Reload the page and try again' });
-      if (!engineConn) return json(res, { ok: false, error: 'The TV screen isn’t open. Ask the host to open it.' });
-      delete msg.k;
-      const id = ++seq;
-      pending.set(id, { res, timer: setTimeout(() => { pending.delete(id); json(res, { ok: false, error: 'The TV didn’t answer. Try again.' }); }, 8000) });
-      toEngine('action', { id, who, msg });
+      tap(who, msg, undefined, (r) => json(res, r));
     });
   }
 
@@ -427,20 +519,29 @@ const server = http.createServer((req, res) => {
   });
 });
 
+server.on('upgrade', onUpgrade);
+
 refreshAddress(true);
 setInterval(() => refreshAddress(false), 4000); // Wi-Fi changed or the router handed out a new IP: update the QR by itself
 
 // lets the phone and desktop apps know when the server is up, and stop it
 let markReady;
 const ready = new Promise(r => { markReady = r; });
-function stop() { stopAnnounce(); for (const c of conns) { try { c.res.end(); } catch (e) {} } server.close(); if (s80) s80.close(); }
+function stop() { stopAnnounce(); for (const c of conns) { try { c.ws ? c.ws.close() : c.res.end(); } catch (e) {} } server.close(); if (s80) s80.close(); }
 module.exports = { ready, joinUrl: () => JOIN_URL, tvUrl: () => `http://localhost:${PORT}/tv`, server, stop };
-server.on('error', (e) => { console.error('Server error:', e.message); });
+server.on('error', (e) => {
+  if (e.code !== 'EADDRINUSE') { console.error('Server error:', e.message); return; }
+  console.error(`\n  ⚠️  This copy did NOT start: port ${PORT} is already in use, probably by a Party Night that is still running.\n      http://localhost:${PORT} still shows that older one. Stop it, then start again:\n`);
+  console.error(process.platform === 'win32' ? '      close its window, or end "node" in the Task Manager\n' : `      kill $(lsof -ti tcp:${PORT} -sTCP:LISTEN)\n`);
+  // started by hand: quit, rather than sit there looking as if it runs (the desktop app picks a free port itself)
+  if (require.main && path.resolve(require.main.filename) === path.resolve(__dirname, '..', 'server.js')) process.exit(1);
+});
 // Also answer on the standard web port 80 when allowed (macOS allows it without admin rights), so the
 // short address needs no ":3000". If it's taken or not allowed, everything still works on PORT.
 let s80 = null;
 if (!ON_PHONE && !process.env.PUBLIC_URL && PORT !== 80 && process.env.PORT80 !== 'off') {
   s80 = http.createServer(server.listeners('request')[0]);
+  s80.on('upgrade', onUpgrade);
   s80.on('error', () => { port80 = false; s80 = null; });
   s80.listen(80, '0.0.0.0', () => { port80 = true; stopAnnounce(); refreshAddress(true); });
 }

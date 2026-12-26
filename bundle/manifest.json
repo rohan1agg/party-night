@@ -1,6 +1,6 @@
 {
   "name": "partynight-games",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "api": 2,
   "notes": "Games, engine and pages. Shipped inside the host and updatable on its own."
 }

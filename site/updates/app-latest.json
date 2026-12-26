@@ -1,7 +1,7 @@
 {
-  "version": "1.1.3",
+  "version": "1.1.4",
   "boot": 2,
-  "file": "partynight-app-1.1.3.json",
-  "sha256": "2507966212fd20c70672fcfd025e95135302e1f43076977af77408f0db4f60a7",
-  "signature": "i0my6xrKJYdJORtHudlbExFNKl7ND6j1cV7w1PoE3Ts574+sDNWLS5D5kh7J32OiKgV7xMVy5bcsDvSAkSpRDQ=="
+  "file": "partynight-app-1.1.4.json",
+  "sha256": "86ad9f5c47bdde2c7f6e85099c9da791342a3f240ba2b3768c9badfdd9da24d6",
+  "signature": "AhDBovjv+Hn0ItAiO5bm+BlkVQLOJxSZGMJhrIc0JjCgFNGdtXYmHzegr9IZ6L2THJcesv1ovOcGJWKCy2OAAA=="
 }

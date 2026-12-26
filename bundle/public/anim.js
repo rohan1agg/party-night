@@ -7,7 +7,7 @@
   const SHAKE = 1100, THROW = 1900, REST = 800;            // games/dicekit.js (MS) adds up to the same
   const DICE = SHAKE + THROW + REST;
   const SHOWN = { leave: 1650, all: 2150 }, HIDDEN = { leave: 620, all: 1100 };   // a card everyone may read; a secret one
-  const LAND = 520;
+  const LAND = 520, AWAY_MS = 480;
 
   // ---------- one die: a cube with pips; the thrown number ends up facing the viewer ----------
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -129,11 +129,16 @@
     c.animate([{ transform: 'translateY(-105vh) rotate(-28deg) scale(1.5)' }, { transform: 'translateY(14px) rotate(3deg) scale(1)', offset: 0.8 }, { transform: 'none' }], { duration: LAND, easing: EASE, fill: 'both' });
     inner.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(180deg)' }], { duration: 380, delay: LAND - 60, easing: 'ease-in-out', fill: 'both' });
     sound('swish'); const s = setTimeout(() => { sound('land'); if (navigator.vibrate) navigator.vibrate(30); }, LAND - 110);
-    return { el: wrap, stop() { clearTimeout(s); } };
+    return { el: wrap, stop() { clearTimeout(s); }, away(box) {
+      const from = c.getBoundingClientRect(), y = Math.min(window.innerHeight + 40, Math.max(-40, box.top + box.height / 2)); wrap.classList.add('leaving'); sound('slide');
+      c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${box.left + box.width / 2 - from.left - from.width / 2}px, ${y - from.top - from.height / 2}px) scale(.16) rotate(8deg)`, opacity: 0.85 }], { duration: AWAY_MS, easing: 'cubic-bezier(.5, 0, .7, 1)', fill: 'forwards' });
+    } };
   }
 
   // ---------- play the steps one after another ----------
-  // opt: tv, sound(kind), release() → show the new screen now, hand(n, delay) → n new cards land in this phone's hand
+  // opt: goods(cards) → goods fly to where they belong on this screen (app.js);
+  //      pile(name) → where on this screen a card you've read belongs, so it goes there instead of just vanishing;
+  //      tv, sound(kind), release() → show the new screen now, hand(n, delay) → n new cards land in this phone's hand
   function run(steps, opt) {
     const layer = el('div', 'alayer' + (opt.tv ? ' tv' : '')), timers = []; let now = null, over = false, released = false;
     const release = () => { if (!released) { released = true; opt.release(); } };
@@ -141,11 +146,13 @@
     const end = () => { if (over) return; over = true; timers.forEach(clearTimeout); clear(); layer.remove(); release(); if (opt.done) opt.done(); };
     const put = (x) => { clear(); now = x; layer.appendChild(x.el); if (!layer.isConnected) document.body.appendChild(layer); };
     const at = (ms, f) => timers.push(setTimeout(() => { if (!over) f(); }, ms));
-    layer.onclick = end;                                 // a tap skips it
+    let owed = null;                                     // goods still to come: a tap skips the dice, not what you got
+    layer.onclick = () => { const g = owed; owed = null; end(); if (g) opt.goods(g); };   // a tap skips it
     let t = 0;
     for (const s of steps) {
       if (s.k === 'dice') { at(t, () => put(throwDice(s, opt.tv, opt.sound))); t += DICE; }
       else if (s.k === 'pass') { at(t, () => { layer.classList.add('through'); release(); put(passDice(s, opt.tv, opt.sound)); }); t += PASS; }
+      else if (s.k === 'goods') { owed = s.cards; at(t, () => { layer.classList.add('through'); clear(); release(); owed = null; opt.goods(s.cards); }); t += 60; }   // they fly by themselves from here
       else if (s.k === 'wait') t += s.for === 'dice' ? DICE : SHOWN.leave;
       else if (s.k === 'card' && opt.tv) { if (!s.face) at(t, release); at(t, () => put(pickCard(s, opt.sound))); if (s.face) at(t + SHOWN.leave, release); t += (s.face ? SHOWN : HIDDEN).all; }
       else if (s.k === 'deal' && opt.tv) { at(t, () => { release(); put(deal(s, opt.sound)); }); t += dealMs(s.n); }
@@ -155,6 +162,7 @@
         else {
           at(t, () => { clear(); if (s.open) { const w = el('div', 'aland'); w.appendChild(el('p', 'await', 'You drew a card…')); put({ el: w, stop() {} }); } });
           at(t + leave, () => put(landCard(s, opt.sound))); at(t + leave + LAND, release); t += leave + LAND + 2400;
+          if (s.to) { at(t, () => { const box = opt.pile(s.to); if (box && now && now.away) now.away(box); }); t += AWAY_MS; at(t, () => { opt.sound('land'); if (navigator.vibrate) navigator.vibrate(16); }); }
         }
       }
     }

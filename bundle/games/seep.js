@@ -1,11 +1,13 @@
 // Seep (Sweep, Sip), from north India: pairs capture cards from the floor and build houses worth 9 to 13.
 // Spades count their value, aces 1, the ten of diamonds 6: 100 points. Rules follow pagat.com's 100-point game.
+// On screen only: with a real deck, nobody needs the app for this.
+const N = require('../num'); const TARGET = N.R(1, 10);
 const C = require('./cardkit');
 const rule = require('../variants').of('seep');
 const mod = (i) => i % 4, at = (s) => s.pids[s.turn], mate = (s, p) => s.pids[mod(s.pids.indexOf(p) + 2)], val = C.value;
 const worth = (c) => (C.suit(c) === 'S' ? val(c) : C.rank(c) === 'A' ? 1 : c === '10D' ? 6 : 0);
 const NAME = { 9: '9', 10: '10', 11: 'jack (11)', 12: 'queen (12)', 13: 'king (13)' };
-const opts = (s) => [C.setting(s), C.seg(s, 'target', 'Play to', [[1, '1 baazi', 'a lead of 100'], [2, '2 baazis'], [3, '3 baazis']])];
+const opts = (s) => [N.num('Baazis to win', s.target, TARGET, { type: 'set', key: 'target' }, { sub: 'One baazi is a lead of 100' })];
 const cards = (l) => l.map(C.label).join(' '), sumOf = (l) => l.reduce((a, c) => a + val(c), 0);
 
 // ---------- what a card can do ----------
@@ -61,7 +63,6 @@ function moves(s, pid, card) {
 function begin(s, ctx) { s.diff = 0; s.baazi = [0, 0]; s.dealer = ctx.rint(0, 3); s.log = []; newHand(s, ctx); }
 function newHand(s, ctx) {
   Object.assign(s, { hands: {}, loose: [], houses: [], got: [[], []], seep: [0, 0], taker: null, bid: 0, last: null, sel: {}, result: null, turn: mod(s.dealer + 1) });
-  if (s.real) { s.phase = 'play'; s.deck = []; return; }
   s.phase = 'bid'; const p = at(s);
   for (let k = 0; k < 500; k++) { s.deck = ctx.shuffle(C.deck()); if (s.deck.slice(0, 4).some(c => val(c) >= 9)) break; }   // no card of 9 or more: dealt again
   s.pids.forEach(q => { s.hands[q] = []; }); s.hands[p] = C.byRank(s.deck.splice(0, 4)); s.floor = s.deck.splice(0, 4);
@@ -85,7 +86,6 @@ function apply(s, ctx, pid, card, m) {
   s.turn = mod(s.turn + 1);
 }
 function score(s, ctx, pts, seep) {
-  s.before = { diff: s.diff, baazi: s.baazi.slice(), dealer: s.dealer };
   const low = rule(s, 'low') === 'lose' ? pts.findIndex(x => x < 9) : -1, d = pts[0] + seep[0] - pts[1] - seep[1]; let won = -1;
   if (low >= 0) won = 1 - low; else { s.diff += d; if (Math.abs(s.diff) >= 100) won = s.diff > 0 ? 0 : 1; }
   // the losing side deals: the same dealer unless their side is now ahead
@@ -98,8 +98,8 @@ function score(s, ctx, pts, seep) {
 module.exports = {
   id: 'seep', mood: 'cards', name: 'Seep', tagline: 'Punjab’s great card game: build houses, sweep the floor', min: 4, max: 4, time: '30–60 min', wide: true,
   about: 'Two pairs capture cards from the floor by matching or adding up. Build houses worth 9 to 13, guard them, and clear the whole floor for a 50-point seep.',
-  okState: (s) => !!s.houses && !!s.baazi,
-  create(pids) { return { pids, phase: 'setup', real: true, target: 1, diff: 0, baazi: [0, 0], hands: {}, loose: [], houses: [], got: [[], []], seep: [0, 0], sel: {}, dealer: 0, turn: 0, log: [], result: null }; },
+  okState: (s) => !!s.houses && !!s.baazi && !s.real,
+  create(pids) { return { pids, phase: 'setup', target: 1, diff: 0, baazi: [0, 0], hands: {}, loose: [], houses: [], got: [[], []], seep: [0, 0], sel: {}, dealer: 0, turn: 0, log: [], result: null }; },
 
   remove(s, pid, ctx) {
     if (!s.pids.includes(pid)) return;
@@ -112,22 +112,14 @@ module.exports = {
     if (s.phase === 'setup' || s.phase === 'over') {
       if (!host) return;
       if (m.type === 'begin') { if (s.pids.length !== 4) return 'Seep needs exactly 4 players'; s.names = null; s.left = null; return begin(s, ctx); }
-      if (s.phase === 'over' || C.set(s, m)) return;
-      if (m.type === 'set' && m.key === 'target' && [1, 2, 3].includes(m.v)) s.target = m.v;
+      if (s.phase === 'over') return;
+      if (m.type === 'set' && m.key === 'target') s.target = N.fit(m.v, TARGET) || s.target;
       if (m.type === 'mix' && s.pids.length === 4) C.mix(s);
       return;
     }
     if (s.phase === 'done') {
-      if (m.type === 'fix' && s.real && any) { Object.assign(s, s.before); s.phase = 'play'; s.result = null; }
       if (m.type === 'next' && any) { if (Math.max(...s.baazi) >= s.target) { s.names = [0, 1].map(t => C.teamName(s, t, ctx)); s.phase = 'over'; } else newHand(s, ctx); }
       return;
-    }
-    if (s.real) {
-      if (m.type !== 'points' || !any) return;
-      const v = m.values || {}, n = ['pts', 's0', 's1'].map(x => Number(v[x]));
-      if (v.pts === '' || v.pts == null || !Number.isInteger(n[0]) || n[0] < 0 || n[0] > 100) return 'Card points go from 0 to 100';
-      if (n.slice(1).some(x => !Number.isInteger(x) || x < 0 || x > 600 || x % 25)) return 'Seeps are 50 points each (25 on the very first turn)';
-      return score(s, ctx, [n[0], 100 - n[0]], n.slice(1));
     }
     if (!s.pids.includes(pid)) return;
     if (m.type === 'pick') { const c = String(m.card); if (s.hands[pid].includes(c)) s.sel[pid] = s.sel[pid] === c ? null : c; return; }
@@ -141,11 +133,10 @@ module.exports = {
     if (s.phase === 'setup') return { title, components: [{ t: 'big', label: title, text: '🏠 Build houses, sweep the floor', sub: 'Every spade counts its value, aces 1, the 10♦ 6. That’s 100 points, plus 50 whenever you clear the floor.' }, ...opts(s), ...C.partners(s, ctx), { t: 'buttons', items: [{ label: 'Start', cls: 'primary', act: { type: 'begin' } }] }] };
     if (s.phase === 'over') return { title, components: over(s).concat([standing(s, ctx), { t: 'buttons', items: [{ label: 'New game', cls: 'primary', act: { type: 'begin' } }] }]) };
     const p = at(s), main = [];
-    if (s.phase === 'done') main.push(...done(s, ctx), { t: 'buttons', items: [{ label: Math.max(...s.baazi) >= s.target ? 'See the result' : 'Next deal', cls: 'primary', act: { type: 'next' } }, s.real ? { label: 'Fix the points', cls: 'ghost', act: { type: 'fix' } } : null].filter(Boolean) });
-    else if (s.real) main.push({ t: 'big', label: `${ctx.name(s.pids[s.dealer])} deals`, text: `${ctx.name(p)} goes first`, sub: 'Four cards to them and four on the floor. They name a house and play, then everyone gets the rest.' }, enter(s, ctx));
+    if (s.phase === 'done') main.push(...done(s, ctx), { t: 'buttons', items: [{ label: Math.max(...s.baazi) >= s.target ? 'See the result' : 'Next deal', cls: 'primary', act: { type: 'next' } }] });
     else main.push({ t: 'big', label: s.phase === 'bid' ? 'Naming a house' : s.phase === 'first' ? `Has to use a ${NAME[s.bid]}` : 'Turn', text: ctx.name(p), sub: s.last ? `${ctx.name(s.last.p)} played ${C.label(s.last.card)} and ${s.last.text}` : '', color: ctx.color(p) },
       s.last && s.last.extra ? { t: 'banner', cls: 'good', text: `🧹 Seep! ${s.last.extra} points for ${C.teamName(s, C.team(s, s.last.p), ctx)}` } : null, floor(s, ctx, true));
-    return { title, components: [{ t: 'row', children: [main.filter(Boolean), [standing(s, ctx), s.real ? null : { t: 'players', items: s.pids.map(q => ({ name: ctx.name(q), color: C.TEAMS[C.team(s, q)].color, badge: `${s.hands[q].length} 🃏`, cls: q === p ? 'on' : '' })) }, { t: 'list', title: 'Latest', items: s.log.slice(0, 5).map(text => ({ text })) }].filter(Boolean)] }] };
+    return { title, components: [{ t: 'row', children: [main.filter(Boolean), [standing(s, ctx), { t: 'players', items: s.pids.map(q => ({ name: ctx.name(q), color: C.TEAMS[C.team(s, q)].color, badge: `${s.hands[q].length} 🃏`, cls: q === p ? 'on' : '' })) }, { t: 'list', title: 'Latest', items: s.log.slice(0, 5).map(text => ({ text })) }].filter(Boolean)] }] };
   },
 
   phone(s, pid, ctx) {
@@ -153,7 +144,6 @@ module.exports = {
     if (s.phase === 'setup') return { title, components: [{ t: 'big', label: 'Your team', text: T.label, sub: `Your partner: ${s.pids.length === 4 ? ctx.name(mate(s, pid)) : '…'}. Sit opposite each other.`, color: T.color }].concat(host ? [...opts(s), ...C.partners(s, ctx).slice(1), { t: 'buttons', items: [{ label: 'Start', cls: 'primary', act: { type: 'begin' } }] }] : [{ t: 'p', cls: 'muted', text: 'Waiting for the VIP to start…' }]) };
     if (s.phase === 'over') return { title: 'Game over', components: over(s).concat(host ? [{ t: 'buttons', items: [{ label: 'New game', cls: 'primary', act: { type: 'begin' } }] }] : []) };
     if (s.phase === 'done') return { title, components: [...done(s, ctx), { t: 'buttons', items: [{ label: 'Next', cls: 'primary', act: { type: 'next' } }] }] };
-    if (s.real) return { title, components: [{ t: 'big', label: `${ctx.name(s.pids[s.dealer])} deals`, text: `${ctx.name(at(s))} goes first`, sub: 'Play the hand with your real cards, then count up.' }, { t: 'p', cls: 'muted', text: 'Spades: their value (king 13, queen 12, jack 11). Other aces: 1. Ten of diamonds: 6.' }, enter(s, ctx), standing(s, ctx)] };
     const hand = s.hands[pid], mine = at(s) === pid, x = s.sel[pid], c = [], own = s.houses.filter(h => h.own.includes(pid));
     const show = { t: 'hand', big: true, dim: !mine, items: hand.map(y => C.face(y, { sub: worth(y) ? `${worth(y)} pt` : '', selected: x === y, act: { type: 'pick', card: y } })) };
     if (s.phase === 'bid') return mine ? { title: 'Your turn!', components: [{ t: 'big', cls: 'go', text: 'Name your house', sub: 'Then you make it, pick up with it, or put that card down.' }, show, { t: 'choice', items: [...new Set(hand.map(val))].filter(v => v >= 9).map(v => ({ label: NAME[v], act: { type: 'bid', n: v } })) }] } : { title, components: [{ t: 'big', cls: 'wait', text: `${ctx.name(at(s))} is naming a house`, sub: 'You get your cards right after their turn' }] };
@@ -173,7 +163,6 @@ function floor(s, ctx, big) {
   s.houses.slice().sort((a, b) => a.v - b.v).forEach(h => kids.push({ t: 'h', text: `🏠 ${NAME[h.v]} house${h.pukka ? ' · pukka' : ''}`, sub: h.own.map(p => ctx.name(p)).join(' & ') }, { t: 'hand', items: h.cards.map(c => C.face(c)) }));
   return { t: 'card', cls: 'felt', children: kids };
 }
-const enter = (s, ctx) => ({ t: 'form', key: 'ptsseep', fields: [{ type: 'number', name: 'pts', label: `Hand over? Card points for ${C.teamName(s, 0, ctx)} (the others get the rest of 100)`, min: 0, max: 100 }, { type: 'number', name: 's0', label: `Seep points: ${C.teamName(s, 0, ctx)} (50 each)`, min: 0, value: 0 }, { type: 'number', name: 's1', label: `Seep points: ${C.teamName(s, 1, ctx)}`, min: 0, value: 0 }], submit: { label: 'Score it', act: { type: 'points' } } });
 const standing = (s, ctx) => ({ t: 'list', title: `First to ${s.target} baazi${s.target > 1 ? 's' : ''} (a lead of 100 each)`, items: [0, 1].map(t => { const d = t ? -s.diff : s.diff; return { text: s.names ? s.names[t] : C.teamName(s, t, ctx), color: C.TEAMS[t].color, sub: d > 0 ? `ahead by ${d}` : undefined, right: `${s.baazi[t]} won` }; }) });
 function done(s, ctx) {
   const r = s.result, n = (t) => C.teamName(s, t, ctx), w = r.won >= 0 ? r.won : r.d === 0 ? -1 : r.d > 0 ? 0 : 1;
